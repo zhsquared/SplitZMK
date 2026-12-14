@@ -1,0 +1,12 @@
+#include "../keymap.dtsi"
+
+// The left stick's press (row 3, column 2) is the right button (button 1);
+// the right stick's (row 3, column 7) is the left button (button 0).
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(3,2,10)
+        ZMK_MOCK_RELEASE(3,2,10)
+        ZMK_MOCK_PRESS(3,7,10)
+        ZMK_MOCK_RELEASE(3,7,10)
+    >;
+};

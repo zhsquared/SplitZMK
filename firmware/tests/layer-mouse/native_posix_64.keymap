@@ -1,0 +1,11 @@
+#include "../keymap.dtsi"
+
+// Holding Z turns on Mouse, where W is the middle button (button 2).
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(2,0,250)
+        ZMK_MOCK_PRESS(0,1,10)
+        ZMK_MOCK_RELEASE(0,1,10)
+        ZMK_MOCK_RELEASE(2,0,10)
+    >;
+};

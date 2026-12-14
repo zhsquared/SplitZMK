@@ -1,0 +1,11 @@
+#include "../keymap.dtsi"
+
+// Holding A gives Hyper: GUI with Shift, Ctrl and Alt (explicit_mods 0x07).
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(1,0,250)
+        ZMK_MOCK_PRESS(0,1,10)
+        ZMK_MOCK_RELEASE(0,1,10)
+        ZMK_MOCK_RELEASE(1,0,10)
+    >;
+};

@@ -104,6 +104,7 @@ def block(text, start, end=';'):
 def load_firmware(firmware, half):
     shield = Path(firmware) / 'boards/shields/splitzmk'
     dtsi = (shield / 'splitzmk.dtsi').read_text()
+    transform = (shield / 'splitzmk-transform.dtsi').read_text()
     overlay = (shield / f'splitzmk_{half}.overlay').read_text()
     keymap = (Path(firmware) / 'splitzmk.keymap').read_text()
     pins = lambda text: [to_gpio(gpio_name(k, n)) for k, n in re.findall(r'<&(xiao_d|gpio0|gpio1)\s+(\d+)', text)]
@@ -122,7 +123,7 @@ def load_firmware(firmware, half):
     return {
         'rows': pins(block(dtsi, 'row-gpios')),
         'cols': pins(block(dtsi, 'col-gpios')),
-        'transform': [(int(r), int(c)) for r, c in re.findall(r'RC\((\d+),(\d+)\)', block(dtsi, 'map = <', '>;'))],
+        'transform': [(int(r), int(c)) for r, c in re.findall(r'RC\((\d+),(\d+)\)', block(transform, 'map = <', '>;'))],
         'col_offset': int(offset.group(1)) if offset else 0,
         'bindings': bindings,
         'stick': stick,

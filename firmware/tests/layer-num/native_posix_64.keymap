@@ -1,0 +1,16 @@
+#include "../keymap.dtsi"
+
+// Holding Bspc turns on Num, where W is 1. After the release W is w again,
+// and Bspc tapped alone is Backspace.
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(3,4,250)
+        ZMK_MOCK_PRESS(0,1,10)
+        ZMK_MOCK_RELEASE(0,1,10)
+        ZMK_MOCK_RELEASE(3,4,10)
+        ZMK_MOCK_PRESS(0,1,10)
+        ZMK_MOCK_RELEASE(0,1,10)
+        ZMK_MOCK_PRESS(3,4,10)
+        ZMK_MOCK_RELEASE(3,4,10)
+    >;
+};
