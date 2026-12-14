@@ -1,7 +1,7 @@
 #!/bin/sh
 # A failed board is reported and skipped; remaining boards still build.
 container_cmd=docker
-boards="${*:-splitzmk_wireless}"
+boards="${*:-splitzmk_left splitzmk_right}"
 plates="backplate frontplate controller_overlay"
 # Development toolchain shared with CI; override to test a specific image.
 kicad_auto_image="${ERGOGEN_DOCKER_IMAGE:-ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0}"

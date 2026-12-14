@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        board: [splitzmk_wireless]
+        board: [splitzmk_left, splitzmk_right]
     name: Generate ${{ matrix.board }}
     steps:
       - name: Checkout

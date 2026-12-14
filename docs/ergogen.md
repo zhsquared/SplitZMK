@@ -17,12 +17,12 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 | `meta` | Board name, revision, switch footprint, and active switch preset |
 | `presets` | MX switch dimensions and the component offsets that depend on the switch |
 | `units` | Shared dimensions, trace widths, mounting hardware, and case parameters |
-| `points` | Finger matrix, thumb cluster, and reference positions for other components |
+| `points` | Finger matrix, thumb cluster, reference positions for other components, and the mirror that makes the right half |
 | `outlines` | PCB perimeter, switch cutouts, plates, mounting holes, and case profiles |
 | `pcbs` | Footprints, pin assignments, and the board definitions |
 | `cases` | Extrusions and cutouts for the bottom tray |
 
-The shared `_splitzmk_baseline` supplies the keyboard footprints and controller pin assignments. The `splitzmk_wireless` board reuses its outlines and footprints through YAML anchors and adds the nice!view, power and reset switches, and a battery connector.
+The source points are the left half, and `points.mirror` adds the right half as `mirror_` points. Every filter excludes the `mirror_` points, so outlines, plates and `splitzmk_left` use the left half only. `splitzmk_right` reuses each left footprint block through a YAML anchor with `asym: clone`, which places it on the mirrored points, and takes its outline from the `_right` polygons, whose refs name the mirrored points.
 
 The footprint library lives in the [`ceoloide` submodule](../.gitmodules). Two additional local footprint scripts are in [`ergogen/footprints/`](../ergogen/footprints/).
 
@@ -61,7 +61,7 @@ For extra debug outputs, use `npm run debug`. To regenerate when YAML or JavaScr
 
 ## Change the design
 
-The source selects `presets.mx` through `meta.switch` and the `ceoloide/switch_mx` footprint through `meta.footprint`, with hot-swap sockets on both faces of the reversible boards.
+The source selects `presets.mx` through `meta.switch` and the `ceoloide/switch_mx` footprint through `meta.footprint`, with hot-swap sockets on the bottom face.
 
 Changing switch family requires coordinating the preset, footprint, footprint parameters, plate cutouts, and component clearances.
 
@@ -80,7 +80,7 @@ The script regenerates the design, processes the shared plates, applies board ru
 
 `build.sh` clears `outlines/`, `pcbs/`, `points/`, `source/`, and `cases/` before regeneration. It preserves existing custom `.kicad_dru` rules and files matching `pcbs/*_manually_routed*`; other manual edits in those output directories are not preserved.
 
-The generated source board is `splitzmk_wireless.kicad_pcb`; the imported routing result is `splitzmk_wireless_autorouted.kicad_pcb`. Source-board Gerbers can be exported before routing. Autorouted fabrication exports require the post-route check to pass; diagnostic previews may exist even when it fails.
+The generated source boards are `splitzmk_left.kicad_pcb` and `splitzmk_right.kicad_pcb`; the imported routing results add `_autorouted`. Source-board Gerbers can be exported before routing. Autorouted fabrication exports require the post-route check to pass; diagnostic previews may exist even when it fails.
 
 The batch continues after individual board failures and can exit with status zero while printing `Boards requiring attention`.
 
