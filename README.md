@@ -45,7 +45,7 @@ npm ci --ignore-scripts
 ./build.sh
 ```
 
-`./build.sh` builds both boards and the plates. The [generation guide](docs/ergogen.md) covers each step.
+`./build.sh` builds both boards and the plates, and checks each board's wiring against the firmware before routing it ([netlist check](docs/ergogen.md#netlist-check)). The [generation guide](docs/ergogen.md) covers each step.
 
 ## 3D models
 
