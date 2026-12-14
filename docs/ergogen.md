@@ -24,7 +24,7 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 
 The source points are the left half, and `points.mirror` adds the right half as `mirror_` points. Every filter excludes the `mirror_` points, so outlines, plates and `splitzmk_left` use the left half only. `splitzmk_right` reuses each left footprint block through a YAML anchor with `asym: clone`, which places it on the mirrored points, and takes its outline from the `_right` outline parts, which repeat the left parts with `asym: clone`.
 
-The footprint library lives in the [`ceoloide` submodule](../.gitmodules). SplitZMK's own footprints, the XIAO nRF52840 and the battery pads, are in [`ergogen/footprints/splitzmk/`](../ergogen/footprints/splitzmk/).
+The footprint library lives in the [`ceoloide` submodule](../.gitmodules). SplitZMK's own footprints, the XIAO nRF52840, the thumbstick, 0603 passives and the battery pads, are in [`ergogen/footprints/splitzmk/`](../ergogen/footprints/splitzmk/).
 
 ## Local setup
 

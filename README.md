@@ -20,11 +20,11 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 
 ## Boards
 
-Each half has 18 keys in 5 staggered columns. The pinky, index and inner columns are 4 keys tall, and the bottom keys of the index and inner columns are the thumb keys, in line with their columns. The ring and middle columns are 3 keys tall, leaving a spot under them for a joystick.
+Each half has 18 keys in 5 staggered columns. The pinky, index and inner columns are 4 keys tall, and the bottom keys of the index and inner columns are the thumb keys, in line with their columns. The ring and middle columns are 3 keys tall, leaving a spot under them for the XIAO (under the ring column) and a thumbstick (under the middle column).
 
 SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergogen mirrors the left half to make the right. The halves connect over Bluetooth, and each takes MX switches in hot-swap sockets.
 
-Each board is single-sided. The switches and a Seeed XIAO nRF52840 sit on top: the XIAO is soldered flat by its edge pads in the joystick spot, under the ring column, with its USB-C port on the board's bottom edge. The hot-swap sockets, diodes and power switch sit on the bottom, with two pads for the battery leads.
+Each board is single-sided. The switches, a Seeed XIAO nRF52840 and the thumbstick sit on top: the XIAO is soldered flat by its edge pads, with its USB-C port on the board's bottom edge. The thumbstick fits a C&K THB001P or an Alps RKJXV122400R. The hot-swap sockets, diodes, power switch and the stick's axis filters sit on the bottom, with two pads for the battery leads.
 
 The plates and bottom tray are generated for the left hand; flip them, or mirror the tray in the slicer, for the right.
 
@@ -72,8 +72,10 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 | --- | --- |
 | D2 to D5 | Rows R0 to R3 |
 | D6 to D10 | Columns C1 to C5 |
-| D0, D1 (analog AIN0, AIN1) | Kept for the joystick's axes |
-| NFC1, NFC2 (P0.09, P0.10, pads under the XIAO) | Kept for a fifth matrix row |
+| D0, D1 (analog AIN0, AIN1) | Joystick X and Y, each through a 1 kΩ and 10 nF filter |
+| NFC2 (P0.10, pad under the XIAO) | Powers the joystick's pots, so the firmware can switch them off |
+| NFC1 (P0.09, pad under the XIAO) | Kept for a fifth matrix row |
+| Matrix row R3, column C3 | Joystick press (the empty spot under the middle column) |
 | BAT+ (pad under the XIAO) | Battery through the power switch |
 | P0.31, P0.14 (inside the XIAO) | Battery voltage reading |
 

@@ -123,6 +123,14 @@ points:
       anchor:
         - ref: matrix_middle_bottom
           shift: [-0.5 ks, -0.5 kp - 0.5 joystick_zone_height]
+    # The stick's center under the middle column, set so its pins (10.5 mm either
+    # way of this point) sit centered in the spot's height.
+    stick:
+      key.tags:
+        - helper
+      anchor:
+        - ref: joystick
+          shift: [0.5 ks, 0.76]
     # The XIAO's center, under the ring column; it turns 180° so its USB end
     # (10.55 mm from center) meets the board's bottom edge.
     xiao:
@@ -256,13 +264,6 @@ outlines:
         shift: [0, 0.5]
   _joystick_zone_right:
     - {<<: *joystick_zone_part, asym: clone}
-  _xiao_cutout:
-    # The frontplate opens over the XIAO and past its USB end.
-    - what: rectangle
-      where: xiao
-      size: [20, 24]
-      adjust:
-        shift: [0, -1.5]
 
   _matrix_outline:
     - what: outline
@@ -349,14 +350,12 @@ outlines:
       name: _spacers
       operation: subtract
   _frontplate_outline:
+    # The keys only: the XIAO and the stick stand open in the joystick spot.
     - what: outline
-      name: _matrix_outline
+      name: _keys
       fillet: fillet_radius
     - what: outline
       name: _switch_cutouts
-      operation: subtract
-    - what: outline
-      name: _xiao_cutout
       operation: subtract
   frontplate:
     - what: outline
@@ -458,12 +457,16 @@ pcbs:
           # its switch on both halves instead of following the mirror.
           resist: true
 
-      # Rows and columns stay off D0 and D1 (analog AIN0 and AIN1), which are kept
-      # for the joystick's axes; NFC1 and NFC2 are kept for a fifth matrix row.
+      # The stick's filtered axes go to D0 and D1 (analog AIN0 and AIN1), and NFC2
+      # powers its pots so the firmware can switch them off. NFC1 is kept for a
+      # fifth matrix row.
       xiao: &xiao
         what: splitzmk/mcu_xiao_nrf52840
         where: xiao
         params:
+          D0: JOY_X
+          D1: JOY_Y
+          NFC2: JOY_PWR
           D2: R0
           D3: R1
           D4: R2
@@ -503,6 +506,74 @@ pcbs:
           shift: [-0.5 ks + 1.85, -6.5]
           rotate: 180
 
+      # Pots face the index column. The press joins column C3 to row R3 through a
+      # diode, in the matrix's empty spot under the middle column.
+      joystick: &joystick
+        what: splitzmk/joystick_rkjxv_thb
+        where: stick
+        params:
+          X: JOY_X_POT
+          Y: JOY_Y_POT
+          PWR: JOY_PWR
+          GND: GND
+          SW_A: C3
+          SW_B: JOY_SW
+      # The diode and the axis filters (1 kΩ and 10 nF each) sit on the back,
+      # between the stick's pins, inside its footprint on both halves.
+      joystick_diode: &joystick_diode
+        what: ceoloide/diode_tht_sod123
+        where: stick
+        params:
+          from: JOY_SW
+          to: R3
+          include_tht: false
+        adjust:
+          shift: [0, -3.5]
+      joystick_filter_rx: &joystick_filter_rx
+        what: splitzmk/passive_0603
+        where: stick
+        params:
+          designator: R
+          value: 1k
+          from: JOY_X_POT
+          to: JOY_X
+        adjust:
+          shift: [-2, 2.5]
+          rotate: 90
+      joystick_filter_ry: &joystick_filter_ry
+        what: splitzmk/passive_0603
+        where: stick
+        params:
+          designator: R
+          value: 1k
+          from: JOY_Y_POT
+          to: JOY_Y
+        adjust:
+          shift: [2, 2.5]
+          rotate: 90
+      joystick_filter_cx: &joystick_filter_cx
+        what: splitzmk/passive_0603
+        where: stick
+        params:
+          designator: C
+          value: 10nF
+          from: JOY_X
+          to: GND
+        adjust:
+          shift: [-2, -1]
+          rotate: 90
+      joystick_filter_cy: &joystick_filter_cy
+        what: splitzmk/passive_0603
+        where: stick
+        params:
+          designator: C
+          value: 10nF
+          from: JOY_Y
+          to: GND
+        adjust:
+          shift: [2, -1]
+          rotate: 90
+
       jlcpcb_order_number_text: &jlcpcb_order_number_text
         what: ceoloide/utility_text
         where: xiao
@@ -533,6 +604,17 @@ pcbs:
           shift: [-0.5 ks + 1.85, -6.5]
           rotate: 0
       jlcpcb_order_number_text: {<<: *jlcpcb_order_number_text, asym: clone}
+      # Turned 180° so the pots face this board's index column too.
+      joystick:
+        <<: *joystick
+        asym: clone
+        adjust:
+          rotate: 180
+      joystick_diode: {<<: *joystick_diode, asym: clone}
+      joystick_filter_rx: {<<: *joystick_filter_rx, asym: clone}
+      joystick_filter_ry: {<<: *joystick_filter_ry, asym: clone}
+      joystick_filter_cx: {<<: *joystick_filter_cx, asym: clone}
+      joystick_filter_cy: {<<: *joystick_filter_cy, asym: clone}
 
 cases:
   splitzmk_bottom_tray:
