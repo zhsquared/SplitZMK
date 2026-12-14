@@ -15,6 +15,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [`ergogen/config.yaml`](ergogen/config.yaml): the design source (layout, outlines, footprints, nets, case).
 - [Generation guide](docs/ergogen.md): local setup, generating the boards, routing and fabrication exports.
 - [Bill of materials](docs/bom.md): parts for the breadboard test and for both halves, with part numbers.
+- [Hardware test](docs/hardware-test.md): testing the XIAOs, a stick and the firmware on breadboards before ordering PCBs.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
@@ -55,14 +56,16 @@ Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the 
 - **Making KiCad find them:** point the `SPLITZMK_3DMODELS` path variable at that folder (Preferences > Configure Paths).
 - **The stick:** its model is the Alps RKJXV122400R, which uses the same holes. C&K's THB001P model needs a manual download.
 
+## Firmware
 
 ZMK v0.3 firmware for the XIAO nRF52840 (ZMK board `seeeduino_xiao_ble`) is in [`firmware/`](firmware/):
 
-- [`firmware/boards/shields/splitzmk/`](firmware/boards/shields/splitzmk/): the shield. It holds the key matrix, the left/right split, and battery reporting through the XIAO's divider.
+- [`firmware/boards/shields/splitzmk/`](firmware/boards/shields/splitzmk/): the shield. It holds the key matrix, the thumbsticks, the left/right split, and battery reporting through the XIAO's divider.
 - [`firmware/splitzmk.keymap`](firmware/splitzmk.keymap): the keymap.
-- [`firmware/splitzmk.conf`](firmware/splitzmk.conf): settings (mouse buttons, sleep, battery levels).
+- [`firmware/splitzmk.conf`](firmware/splitzmk.conf): settings (pointing, the stick driver, sleep, battery levels).
+- [`firmware/west.yml`](firmware/west.yml): ZMK, plus [zmk-joystick](https://github.com/FredForte/zmk-joystick) for its `analog-axis-hires` stick driver.
 
-The [Firmware workflow](.github/workflows/firmware.yml) builds it on every push that changes `firmware/`. The `firmware` artifact on the run's page holds one `.uf2` file per half, plus `settings_reset`.
+The [Firmware workflow](.github/workflows/firmware.yml) builds it on every push that changes `firmware/`. The `firmware` artifact on the run's page holds one `.uf2` file per half, plus `settings_reset`. The `-logging` builds of each half also log over USB serial, for the [hardware test](docs/hardware-test.md).
 
 To flash a half:
 
@@ -75,6 +78,7 @@ The left half connects to the computer and to the right half; pair the computer 
 The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods and four layers (Base, Num, Sym, Mouse).
 
 - The SZR36's three thumb keys per half map, outer to inner, onto the pinky's fourth key, the index thumb key and the inner thumb key: Esc, Tab, Backspace on the left; Space, Delete, Enter on the right.
+- **Sticks:** the left stick scrolls and the right stick moves the cursor; the right stick's motion reaches the computer through the left half. Pressing the left stick right-clicks and pressing the right stick left-clicks, on every layer.
 - The Sym layer (hold Tab or Delete) adds Bluetooth profiles 0 to 3 on the right top row, and Bluetooth clear and USB/Bluetooth toggle on the right home row.
 
 | XIAO pin | Use |
@@ -94,6 +98,7 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 - [ceoloide's Ergogen footprints](https://github.com/ceoloide/ergogen-footprints), a Git submodule: the MX switch and mounting-hole footprints (MIT). Some of the library's other footprints are CC BY-NC-SA 4.0, so SplitZMK draws its own instead (`ergogen/footprints/splitzmk/`, MIT).
 - [Corne / crkbd](https://github.com/foostan/crkbd) by [foostan](https://github.com/foostan) and [Samoklava](https://github.com/soundmonster/samoklava) by [soundmonster](https://github.com/soundmonster): Corney Island's foundations.
 - [Ergogen](https://github.com/ergogen/ergogen) and [Freerouting](https://github.com/freerouting/freerouting).
+- [zmk-joystick](https://github.com/FredForte/zmk-joystick) by FredForte (MIT): the firmware's stick driver, `analog-axis-hires` (Apache 2.0, from Zephyr's analog axis driver by Google and badjeff). It's fetched at build time, not copied in.
 
 ## License
 
