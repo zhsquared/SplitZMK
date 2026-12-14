@@ -1,6 +1,7 @@
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
 #include "splitzmk-transform.dtsi"
+#include "splitzmk-split.dtsi"
 
 / {
     chosen {
@@ -112,17 +113,6 @@
             skip-change-comparator;
             zephyr,axis-type = <INPUT_EV_REL>;
             zephyr,axis = <INPUT_REL_Y>;
-        };
-    };
-
-    // The right stick's link to the left half; the right overlay gives it its device.
-    split_inputs {
-        #address-cells = <1>;
-        #size-cells = <0>;
-
-        right_stick_split: right_stick_split@0 {
-            compatible = "zmk,input-split";
-            reg = <0>;
         };
     };
 };
