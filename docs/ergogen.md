@@ -78,6 +78,24 @@ docker pull ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0
 
 The script regenerates the design, processes the shared plates, applies board rules, exports DSN files, runs Freerouting, imports the routes, and checks connectivity and KiCad DRC. KiBot creates previews and fabrication outputs. The routing image, timeout, and neckdown settings are documented in [DSN export and build integration](../kibot/DSN_EXPORT.md#build-integration).
 
+### Netlist check
+
+Before routing, [`kibot/check_netlist.py`](../kibot/check_netlist.py) checks each board's wiring against the firmware in `firmware/`, and a mismatch fails that board. It follows the nets the way current flows:
+
+- **Matrix:** every key switch, the stick's press and each 5-way contact reaches exactly one firmware column and one firmware row, through its own diode pointing from the column toward the row. Each lands on a transform position, and the keymap's order matches where the keys physically sit.
+- **5-way:** each direction's keymap binding matches the way that contact points, when it's an arrow key.
+- **Stick:** each axis runs from the pot's wiper through a resistor to the ADC pin the firmware reads, with a capacitor to ground. The pots are powered from the pin the firmware switches.
+- **Power:** the battery reaches the XIAO's BAT+ through the power switch.
+- **XIAO pins:** every pin wired to another part is one the firmware uses, and D16 (the module's own battery divider) stays unconnected.
+
+It needs only Python 3, no KiCad, and writes a report with the full key table to `reports/netlist/<board>.md`:
+
+```sh
+python3 kibot/check_netlist.py pcbs/splitzmk_left.kicad_pcb
+```
+
+The Firmware workflow runs it too, against the committed boards, so a firmware change that breaks the match fails there. `kibot/tests/test_check_netlist.py` breaks the design on purpose (a reversed diode, swapped rows, a wrong ADC channel) to show each kind of mismatch is caught.
+
 `build.sh` clears `outlines/`, `pcbs/`, `points/`, `source/`, and `cases/` before regeneration. It preserves existing custom `.kicad_dru` rules and files matching `pcbs/*_manually_routed*`; other manual edits in those output directories are not preserved.
 
 The generated source boards are `splitzmk_left.kicad_pcb` and `splitzmk_right.kicad_pcb`; the imported routing results add `_autorouted`. Source-board Gerbers can be exported before routing. Autorouted fabrication exports require the post-route check to pass; diagnostic previews may exist even when it fails.

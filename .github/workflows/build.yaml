@@ -54,6 +54,7 @@ jobs:
             pcbs/${{ matrix.board }}_autorouted.*
             pcbs/${{ matrix.board }}_manually_routed.*
             reports/routing/${{ matrix.board }}-*.json
+            reports/netlist/${{ matrix.board }}.md
             !pcbs/*-bak
 
       # Every matrix job generates shared plates. The first job uploads them once.
