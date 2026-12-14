@@ -17,12 +17,12 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 | `meta` | Board name, revision, switch footprint, and active switch preset |
 | `presets` | MX switch dimensions and the component offsets that depend on the switch |
 | `units` | Shared dimensions, trace widths, mounting hardware, and case parameters |
-| `points` | Finger matrix, thumb cluster, reference positions for other components, and the mirror that makes the right half |
+| `points` | Key matrix (its lower row holds the thumb keys), the joystick spot, screw positions, and the mirror that makes the right half |
 | `outlines` | PCB perimeter, switch cutouts, plates, mounting holes, and case profiles |
 | `pcbs` | Footprints, pin assignments, and the board definitions |
 | `cases` | Extrusions and cutouts for the bottom tray |
 
-The source points are the left half, and `points.mirror` adds the right half as `mirror_` points. Every filter excludes the `mirror_` points, so outlines, plates and `splitzmk_left` use the left half only. `splitzmk_right` reuses each left footprint block through a YAML anchor with `asym: clone`, which places it on the mirrored points, and takes its outline from the `_right` polygons, whose refs name the mirrored points.
+The source points are the left half, and `points.mirror` adds the right half as `mirror_` points. Every filter excludes the `mirror_` points, so outlines, plates and `splitzmk_left` use the left half only. `splitzmk_right` reuses each left footprint block through a YAML anchor with `asym: clone`, which places it on the mirrored points, and takes its outline from the `_right` outline parts, which repeat the left parts with `asym: clone`.
 
 The footprint library lives in the [`ceoloide` submodule](../.gitmodules). Two additional local footprint scripts are in [`ergogen/footprints/`](../ergogen/footprints/).
 
@@ -65,7 +65,7 @@ The source selects `presets.mx` through `meta.switch` and the `ceoloide/switch_m
 
 Changing switch family requires coordinating the preset, footprint, footprint parameters, plate cutouts, and component clearances.
 
-Spacing comes from `ks` and `kp`; column stagger and thumb positioning are defined in `points`. Case dimensions are in `units` and its construction is in `cases`. Changes to spacing, stagger, thumb positions, mounting holes, or outlines require rechecking crkbd v3 plate and case compatibility.
+Spacing comes from `ks` and `kp`; column stagger, the lower row and the joystick spot are defined in `points`, and the spot's size in `units`. Case dimensions are in `units` and its construction is in `cases`. Changes to spacing, stagger, the joystick spot, mounting holes, or outlines need the plates and case rechecked.
 
 ## Routing and fabrication
 
