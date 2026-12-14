@@ -6,12 +6,14 @@
 
 // Ported from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods.
 // The SZR36's three thumb keys per half map, outer to inner, onto SplitZMK's
-// pinky fourth key, index thumb key and inner thumb key.
+// pinky fourth key, index thumb key and inner thumb key. Pressing a stick
+// clicks on every layer: the left stick (L) right-clicks, the right stick (R)
+// left-clicks.
 //
 //  Q    W    F    P    B          J    L    U    Y    ;
 //  A    R    S    T    G          M    N    E    I    O
 //  Z    X    C    D    V          K    H    ,    .    /
-//  Esc            Tab  Bspc       Spc  Del            Enter
+//  Esc       (L)  Tab  Bspc       Spc  Del  (R)       Enter
 
 #define BASE  0
 #define NUM   1
@@ -42,7 +44,7 @@
 &kp Q              &kp W         &kp F        &kp P         &kp B             &kp J        &kp L         &kp U        &kp Y         &kp SEMI
 &hm HYPER A        &hm LCTRL R   &hm LALT S   &hm LSHFT T   &kp G             &kp M        &hm RSHFT N   &hm RALT E   &hm RCTRL I   &hm HYPER O
 &lt MOUSE Z        &kp X         &kp C        &hm LGUI D    &kp V             &kp K        &hm RGUI H    &kp COMMA    &kp DOT       &lt MOUSE SLASH
-&lt MOUSE ESC                                 &lt SYM TAB   &lt NUM BSPC      &lt NUM SPACE &lt SYM DEL                              &lt MOUSE RET
+&lt MOUSE ESC                    &mkp RCLK    &lt SYM TAB   &lt NUM BSPC      &lt NUM SPACE &lt SYM DEL  &mkp LCLK                  &lt MOUSE RET
             >;
         };
 
@@ -52,7 +54,7 @@
 &kp GRAVE          &kp N1        &kp N2       &kp N3        &kp LBKT          &kp RBKT     &none         &kp UP       &none         &none
 &kp N0             &kp N4        &kp N5       &kp N6        &kp LPAR          &kp RPAR     &kp LEFT      &kp DOWN     &kp RIGHT     &kp SQT
 &kp EQUAL          &kp N7        &kp N8       &kp N9        &kp LBRC          &kp RBRC     &none         &trans       &trans        &kp BSLH
-&trans                                        &trans        &trans            &trans       &trans                                    &trans
+&trans                           &trans       &trans        &trans            &trans       &trans        &trans                     &trans
             >;
         };
 
@@ -64,7 +66,7 @@
 &kp TILDE          &kp EXCL      &kp AT       &kp HASH      &kp C_BRI_UP      &kp C_VOL_UP &bt BT_SEL 0  &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3
 &kp CAPS           &kp DLLR      &kp PRCNT    &kp CARET     &kp C_BRI_DN      &kp C_VOL_DN &bt BT_CLR    &out OUT_TOG &none         &kp DQT
 &kp PLUS           &kp AMPS      &kp STAR     &kp MINUS     &kp UNDER         &none        &none         &none        &none         &kp PIPE
-&trans                                        &trans        &trans            &trans       &trans                                    &trans
+&trans                           &trans       &trans        &trans            &trans       &trans        &trans                     &trans
             >;
         };
 
@@ -74,7 +76,7 @@
 &none              &mkp MCLK     &mkp RCLK    &mkp LCLK     &mkp LCLK         &mkp LCLK    &mkp LCLK     &mkp RCLK    &mkp MCLK     &none
 &none              &none         &none        &none         &none             &none        &none         &none        &none         &none
 &none              &none         &none        &none         &none             &none        &none         &none        &none         &none
-&trans                                        &trans        &mkp MCLK         &mkp MCLK    &trans                                    &trans
+&trans                           &trans       &trans        &mkp MCLK         &mkp MCLK    &trans        &trans                     &trans
             >;
         };
     };

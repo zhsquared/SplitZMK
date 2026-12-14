@@ -6,5 +6,16 @@ include:
     shield: splitzmk_left
   - board: seeeduino_xiao_ble
     shield: splitzmk_right
+  # Test builds: logs over USB serial, with the stick driver's raw readings.
+  - board: seeeduino_xiao_ble
+    shield: splitzmk_left
+    snippet: zmk-usb-logging
+    cmake-args: -DCONFIG_INPUT_LOG_LEVEL_DBG=y
+    artifact-name: splitzmk_left-logging
+  - board: seeeduino_xiao_ble
+    shield: splitzmk_right
+    snippet: zmk-usb-logging
+    cmake-args: -DCONFIG_INPUT_LOG_LEVEL_DBG=y
+    artifact-name: splitzmk_right-logging
   - board: seeeduino_xiao_ble
     shield: settings_reset
