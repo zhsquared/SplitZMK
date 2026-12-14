@@ -22,11 +22,11 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 
 ## Boards
 
-Each half has 18 keys in 5 staggered columns. The pinky, index and inner columns are 4 keys tall, and the bottom keys of the index and inner columns are the thumb keys, in line with their columns. The ring and middle columns are 3 keys tall, leaving a spot under them for the XIAO (under the ring column) and a thumbstick (under the middle column).
+Each half has 18 keys in 5 staggered columns. The pinky, index and inner columns are 4 keys tall, and the bottom keys of the index and inner columns are the thumb keys, in line with their columns. The ring and middle columns are 3 keys tall, leaving a spot under them for a 5-way switch (under the ring column) and a thumbstick (under the middle column).
 
 SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergogen mirrors the left half to make the right. The halves connect over Bluetooth, and each takes MX switches in hot-swap sockets.
 
-Each board is single-sided. The switches, a Seeed XIAO nRF52840 and the thumbstick sit on top: the XIAO is soldered flat by its edge pads, with its USB-C port on the board's bottom edge. The thumbstick fits a C&K THB001P or an Alps RKJXV122400R. The hot-swap sockets, diodes, power switch and the stick's axis filters sit on the bottom, with two pads for the battery leads.
+Each board is single-sided. The switches, the thumbstick, an Alps SKRHADE010 5-way switch and the 5-way's five diodes sit on top. The thumbstick fits a C&K THB001P or an Alps RKJXV122400R. The hot-swap sockets, the key diodes, the power switch and the stick's axis filters sit on the bottom, with two pads for the battery leads. A Seeed XIAO nRF52840 is soldered flat to the bottom by its edge pads, under the 5-way, with its USB-C port on the board's bottom edge; it hangs 4.55 mm below the board, USB-C included.
 
 The plates and bottom tray are generated for the left hand; flip them, or mirror the tray in the slicer, for the right.
 
@@ -49,7 +49,7 @@ npm ci --ignore-scripts
 
 ## 3D models
 
-Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the assembled board: switches, Kailh sockets, keycaps, the XIAO, the thumbstick, the power switch, diodes and filter parts.
+Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the assembled board: switches, Kailh sockets, keycaps, the XIAO, the thumbstick, the 5-way switch, the power switch, diodes and filter parts.
 
 - **Where the models come from:** KiCad's own library (`${KICAD9_3DMODEL_DIR}`) for the diodes and 0603 parts. The rest are from their makers, through the `SPLITZMK_3DMODELS` path variable. They keep their makers' licenses, so they aren't committed.
 - **Fetching them:** [`fetch_3d_models.sh`](fetch_3d_models.sh) downloads them into a `3D models` folder beside the repository, or into `$SPLITZMK_3DMODELS` if it's set.
@@ -86,10 +86,10 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 | D2 to D5 | Rows R0 to R3 |
 | D6 to D10 | Columns C1 to C5 |
 | D0, D1 (analog AIN0, AIN1) | Joystick X and Y, each through a 1 kΩ and 1 nF filter |
-| NFC2 (P0.10, pad under the XIAO) | Powers the joystick's pots, so the firmware can switch them off |
-| NFC1 (P0.09, pad under the XIAO) | Kept for a fifth matrix row |
+| NFC2 (P0.10, pad on the XIAO's underside) | Powers the joystick's pots, so the firmware can switch them off |
+| NFC1 (P0.09, pad on the XIAO's underside) | Row R4: the 5-way switch's common. Its five contacts reach columns C1 to C5 through diodes. The firmware doesn't scan this row yet. |
 | Matrix row R3, column C3 | Joystick press (the empty spot under the middle column) |
-| BAT+ (pad under the XIAO) | Battery through the power switch |
+| BAT+ (pad on the XIAO's underside) | Battery through the power switch |
 | P0.31, P0.14 (inside the XIAO) | Battery voltage reading |
 
 ## Credits

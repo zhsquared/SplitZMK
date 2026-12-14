@@ -17,14 +17,14 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 | `meta` | Board name, revision, switch footprint, and active switch preset |
 | `presets` | MX switch dimensions and the component offsets that depend on the switch |
 | `units` | Shared dimensions, trace widths, mounting hardware, and case parameters |
-| `points` | Key matrix (its lower row holds the thumb keys), the joystick spot, screw positions, and the mirror that makes the right half |
+| `points` | Key matrix (its lower row holds the thumb keys), the joystick spot with the stick, XIAO and 5-way positions, screw positions, and the mirror that makes the right half |
 | `outlines` | PCB perimeter, switch cutouts, plates, mounting holes, and case profiles |
 | `pcbs` | Footprints, pin assignments, and the board definitions |
 | `cases` | Extrusions and cutouts for the bottom tray |
 
 The source points are the left half, and `points.mirror` adds the right half as `mirror_` points. Every filter excludes the `mirror_` points, so outlines, plates and `splitzmk_left` use the left half only. `splitzmk_right` reuses each left footprint block through a YAML anchor with `asym: clone`, which places it on the mirrored points, and takes its outline from the `_right` outline parts, which repeat the left parts with `asym: clone`.
 
-SplitZMK's own footprints (MIT) are in [`ergogen/footprints/splitzmk/`](../ergogen/footprints/splitzmk/): the XIAO nRF52840, the thumbstick, the SOD-123 diode, the Alps SSSS811101 power switch, 0603 passives, the battery pads and silkscreen text. From the [`ceoloide` submodule](../.gitmodules) it uses only the MX switch and mounting hole, both MIT; several of the submodule's other footprints are CC BY-NC-SA 4.0.
+SplitZMK's own footprints (MIT) are in [`ergogen/footprints/splitzmk/`](../ergogen/footprints/splitzmk/): the XIAO nRF52840 (front or back), the thumbstick, the Alps SKRH 5-way switch, the SOD-123 diode, the Alps SSSS811101 power switch, 0603 passives, the battery pads and silkscreen text. From the [`ceoloide` submodule](../.gitmodules) it uses only the MX switch and mounting hole, both MIT; several of the submodule's other footprints are CC BY-NC-SA 4.0.
 
 ## Local setup
 
