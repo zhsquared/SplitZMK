@@ -12,7 +12,7 @@ From the repository root with KiCad 9 Docker:
 ```sh
 docker run --rm -v "$PWD:/board" -w /board --entrypoint python3 \
   ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0 kibot/export_dsn.py \
-  -b pcbs/splitzmk_wireless.kicad_pcb -o /board/wireless.dsn
+  -b pcbs/splitzmk_left.kicad_pcb -o /board/left.dsn
 ```
 
 ## Precision
@@ -74,7 +74,7 @@ For two-layer, 1 oz FR-4, [JLCPCB lists a 0.10 mm minimum trace width and spacin
 To enable automatic neckdown and whole-connection retries with a 100 µm floor:
 
 ```sh
-FREEROUTING_NECKDOWN=true ./build.sh splitzmk_wireless
+FREEROUTING_NECKDOWN=true ./build.sh splitzmk_left
 ```
 
 This passes `--router.automatic_neckdown=true --router.neck_width_um=100`.
@@ -91,8 +91,8 @@ import fails before a board exists, no autorouted preview is generated.
 
 CI invokes the same `build.sh` and pulls the same toolchain image, retaining
 unfiltered DRC reports with its artifacts. Each board has its own artifact:
-`splitzmk_wireless`, `backplate`, `frontplate`, and
-`controller_overlay`. The keyboard artifact includes only the board's source,
+`splitzmk_left`, `splitzmk_right`, `backplate`, `frontplate`, and
+`controller_overlay`. Each keyboard artifact includes only that board's source,
 autorouted and manually routed files, fabrication ZIPs, images, and routing
 reports. Plate artifacts include that plate's PCB, fabrication ZIP, images,
 outline, and DRC report. Shared tray files and PCB/preview outlines are uploaded
@@ -100,7 +100,7 @@ separately as `case-and-outlines`. The first matrix job uploads the shared
 artifacts once, independently of the board name. Uploads run even after a build
 failure so available diagnostic reports remain accessible; a missing fabrication ZIP can indicate failed DRC.
 Exact board stems are used because uploading whole directories would include
-the plates' files from the checkout.
+the other board's and the plates' files from the checkout.
 
 To test a locally built patched toolchain without changing the default image:
 

@@ -59,6 +59,10 @@ units:
   splay_thumb_far: 15
 
 points:
+  # The source points are the left half; Ergogen mirrors them into the right half.
+  mirror:
+    ref: matrix_inner_top
+    distance: 4 ks
   zones:
     # Main key matrix
     matrix:
@@ -287,49 +291,59 @@ outlines:
       adjust:
         shift: [0,2]
     - what: rectangle
-      where: [key]
+      where:
+        - [key, "-/^mirror_/"]
       size: [kx, ky]
       operation: stack
     - what: rectangle
-      where: [key_1_5u]
+      where:
+        - [key_1_5u, "-/^mirror_/"]
       size: [kx*1.5, ky]
       operation: stack
     - what: rectangle
-      where: /key/
+      where:
+        - [/key/, "-/^mirror_/"]
       size: [kcow, kcoh]
       operation: stack
     - what: circle
-      where: [screw]
+      where:
+        - [screw, "-/^mirror_/"]
       radius: 2
       operation: stack
   _keycap_outlines:
     - what: rectangle
       fillet: 2
-      where: [key]
+      where:
+        - [key, "-/^mirror_/"]
       size: [keycw, keych]
     - what: rectangle
       fillet: 2
-      where: [key_1_5u]
+      where:
+        - [key_1_5u, "-/^mirror_/"]
       size: [keycw*1.5, keych]
   _hex_outline:
     - what: rectangle
-      where: [key]
+      where:
+        - [key, "-/^mirror_/"]
       size: [9.2376,16]
       adjust:
         rotate: 0
     - what: rectangle
-      where: [key]
+      where:
+        - [key, "-/^mirror_/"]
       size: [9.2376,16]
       adjust:
         rotate: 60
     - what: rectangle
-      where: [key]
+      where:
+        - [key, "-/^mirror_/"]
       size: [9.2376,16]
       adjust:
         rotate: -60
   _switch_cutouts:
     - what: rectangle
-      where: /key/
+      where:
+        - [/key/, "-/^mirror_/"]
       size: [kcow, kcoh]
   _backplate_additional_outline:
     - what: polygon
@@ -382,19 +396,23 @@ outlines:
         - ref: plate_additional_outline_bottom_left
   _screws:
     - what: circle
-      where: /screw_pcb/
+      where:
+        - [/screw_pcb/, "-/^mirror_/"]
       radius: screw_radius
   _screw_heads:
     - what: circle
-      where: /screw_pcb/
+      where:
+        - [/screw_pcb/, "-/^mirror_/"]
       radius: screw_head_radius
   _spacers:
     - what: circle
-      where: /screw_pcb/
+      where:
+        - [/screw_pcb/, "-/^mirror_/"]
       radius: spacer_radius
   _controller_overlay_screws:
     - what: circle
-      where: /screw_mcu/
+      where:
+        - [/screw_mcu/, "-/^mirror_/"]
       radius: screw_radius
   _backplate_outline:
     - what: outline
@@ -442,6 +460,66 @@ outlines:
   _pcb_outline:
     - what: outline
       name: _backplate_outline
+      fillet: fillet_radius
+  # The right board's outline. A ref to a mirrored point also mirrors its shift.
+  _backplate_additional_outline_right:
+    - what: polygon
+      points:
+        - ref: mirror_mcu_cover_top_left
+        - ref: mirror_mcu_cover_top_right
+        - ref: mirror_mcu_cover_bottom_right
+        - ref: mirror_mcu_cover_bottom_left
+  _matrix_outline_right:
+    - what: polygon
+      points:
+        - ref: mirror_matrix_outer_top
+          shift: [-ks * 0.47 +0.01, kp * 0.475 -0.015]
+        - ref: mirror_matrix_ring_top
+          shift: [-ks * 0.47 +0.01, kp * 0.225 -0.014]
+        - ref: mirror_matrix_ring_top
+          shift: [-ks * 0.47 +0.01, kp * 0.475 -0.015]
+        - ref: mirror_matrix_middle_top
+          shift: [-ks * 0.47 +0.01, kp * 0.35 -0.015]
+        - ref: mirror_matrix_middle_top
+          shift: [-ks * 0.47 +0.01, kp * 0.468 -0.005]
+        - ref: mirror_matrix_middle_top
+          shift: [ks * 0.478, kp * 0.468 -0.005]
+        - ref: mirror_matrix_middle_top
+          shift: [ks * 0.478, kp * 0.35 -0.015]
+        - ref: mirror_matrix_index_top
+          shift: [ks * 0.478, kp * 0.475 -0.015]
+        - ref: mirror_matrix_index_top
+          shift: [ks * 0.478, kp * 0.34 +0.052]
+        - ref: mirror_matrix_inner_top
+          shift: [ks * 0.478, kp * 0.468 -0.005]
+        - ref: mirror_plate_additional_outline_top
+        - ref: mirror_plate_additional_outline_bottom_left
+        - ref: mirror_plate_additional_outline_bottom_right
+        - ref: mirror_plate_outline_bottom_4
+        - ref: mirror_plate_outline_bottom_3
+        - ref: mirror_plate_outline_bottom_2
+        - ref: mirror_plate_outline_bottom_1
+        - ref: mirror_matrix_outer_bottom
+          shift: [-ks * 0.47 +0.012, -kp * 0.485 -0.025]
+  _plate_outline_right:
+    - what: outline
+      name: _matrix_outline_right
+    - what: polygon
+      points:
+        - ref: mirror_plate_additional_outline_top
+        - ref: mirror_mcu_cover_top_right
+        - ref: mirror_mcu_cover_bottom_right
+        - ref: mirror_plate_additional_outline_bottom_right
+        - ref: mirror_plate_additional_outline_bottom_left
+  _backplate_outline_right:
+    - what: outline
+      name: _plate_outline_right
+    - what: outline
+      name: _backplate_additional_outline_right
+      operation: add
+  _pcb_outline_right:
+    - what: outline
+      name: _backplate_outline_right
       fillet: fillet_radius
   pcb:
     - what: outline
@@ -509,7 +587,8 @@ pcbs:
     footprints:
       m2_screws:
         what: ceoloide/mounting_hole_npth
-        where: /screw_pcb/
+        where:
+          - [/screw_pcb/, "-/^mirror_/"]
         params:
           hole_size: screw_diameter
           hole_drill: screw_diameter
@@ -522,7 +601,8 @@ pcbs:
     footprints:
       m2_screws:
         what: ceoloide/mounting_hole_npth
-        where: /screw_pcb/
+        where:
+          - [/screw_pcb/, "-/^mirror_/"]
         params:
           hole_size: screw_diameter
           hole_drill: screw_diameter
@@ -535,88 +615,77 @@ pcbs:
     footprints:
       m2_screws:
         what: ceoloide/mounting_hole_npth
-        where: /screw_mcu/
+        where:
+          - [/screw_mcu/, "-/^mirror_/"]
         params:
           hole_size: screw_diameter
           hole_drill: screw_diameter
 
-  _splitzmk_baseline:
+  # Single-sided boards: switches, controller and display on the top face; hotswap
+  # sockets and SMD parts on the bottom, so JLCPCB assembles one side.
+  splitzmk_left:
     template: kicad8
-    outlines: &basepcb_outlines
+    outlines:
       main:
         outline: _pcb_outline
-      # keycaps:
-      #   outline: _keycap_outlines
-      #   layer: Dwgs.User
-        
-    footprints: &basepcb_footprints
-      m2_screws:
+    footprints:
+      m2_screws: &m2_screws
         what: ceoloide/mounting_hole_npth
-        where: /screw_mcu/
+        where:
+          - [/screw_mcu/, "-/^mirror_/"]
         params:
           hole_size: screw_diameter
           hole_drill: screw_diameter
-      m2_spacers:
-        what: ceoloide/mounting_hole_npth 
-        where: /screw_pcb/
+      m2_spacers: &m2_spacers
+        what: ceoloide/mounting_hole_npth
+        where:
+          - [/screw_pcb/, "-/^mirror_/"]
         params:
           hole_size: spacer_diameter
           hole_drill: spacer_diameter
 
-      key_switches_outer:
+      key_switches_outer: &key_switches_outer
         what: *switch_footprint
-        where: /outer_/
+        where:
+          - [/outer_/, "-/^mirror_/"]
         params:
-          reversible: true
           hotswap: true
           from: "{{column_net}}"
-          to: "{{colrow}}_B"
+          to: "{{colrow}}"
           outer_pad_width_back: 1.6
           include_traces_vias: false
         adjust:
           rotate: switch_rotation
 
-      key_switches_inner:
+      key_switches_inner: &key_switches_inner
         what: *switch_footprint
-        where: 
-          - /matrix_(?:pinky|ring|middle|index|inner)_/
-          - /thumb_key/
+        where:
+          - ["/matrix_(?:pinky|ring|middle|index|inner)_/", "-/^mirror_/"]
+          - [/thumb_key/, "-/^mirror_/"]
         params:
-          reversible: true
           hotswap: true
           from: "{{column_net}}"
-          to: "{{colrow}}_B"
+          to: "{{colrow}}"
           include_traces_vias: false
         adjust:
           rotate: switch_rotation
 
-      diodes_b:
+      diodes: &diodes
         what: ceoloide/diode_tht_sod123
-        where: /key/
+        where:
+          - [/key/, "-/^mirror_/"]
         params:
-          from: "{{colrow}}_B"
+          from: "{{colrow}}"
           to: "{{row_net}}"
           include_tht: false
-          reversible: false
-          side: B
         adjust:
-          shift: [horizontal_diode_shift,vertical_diode_shift]
+          shift: [horizontal_diode_shift, vertical_diode_shift]
           rotate: 90 + diode_rotation
+          # Switch footprints are never mirrored, so the diode keeps the same side of
+          # its switch on both halves instead of following the mirror.
+          resist: true
 
-      diodes_f:
-        what: ceoloide/diode_tht_sod123
-        where: /key/
-        params:
-          from: "{{colrow}}_F"
-          to: "{{row_net}}"
-          include_tht: false
-          reversible: false
-          side: F
-        adjust:
-          shift: [-1 * horizontal_diode_shift,vertical_diode_shift]
-          rotate: 90 + diode_rotation
-
-      mcu:
+      mcu: &mcu
         what: ceoloide/mcu_nice_nano
         where: matrix_inner_top
         params:
@@ -633,78 +702,88 @@ pcbs:
           P6: R1
           P7: R2
           P8: R3
-          reversible: true
-          include_traces: true
           show_silk_labels: true
           show_via_labels: true
           show_instructions: false
-          use_rectangular_jumpers: true
         adjust:
           shift: [19.704, 0.375 kp -18.37]
-      
-      jlcpcb_order_number_text:
+
+      jlcpcb_order_number_text: &jlcpcb_order_number_text
         what: ceoloide/utility_text
         where: matrix_ring_bottom
         params:
           text: JLCJLCJLCJLC
-          reversible: true
         adjust:
           shift: [0, -0.65 kp]
-  
-  splitzmk_wireless:
-    template: kicad8
-    
-    outlines:
-      <<: *basepcb_outlines
-        
-    footprints:
-      <<: *basepcb_footprints
-      
-      nice_view:
+
+      nice_view: &nice_view
         what: ceoloide/display_nice_view
         where: matrix_inner_top
         params:
           MOSI: SDA
           SCK: SCL
-          reversible: true
           include_labels: false
-          invert_jumpers_position: true
         adjust:
           shift: [0.5 ks + 10.147, 0.375 kp -20.75]
-      
-      on_off_switch:
+
+      on_off_switch: &on_off_switch
         what: ceoloide/power_switch_smd_side
         where: matrix_inner_top
         params:
           from: BAT_P
           to: RAW
-          reversible: true
+          side: B
         adjust:
           shift: [1.5 ks -0.5, 0.375 kp -46.50]
-      
-      reset_switch:
+
+      reset_switch: &reset_switch
         what: ceoloide/reset_switch_smd_side
         where: matrix_inner_top
         params:
           from: GND
           to: RST
-          reversible: true
+          side: B
           include_bosses: true
         adjust:
           shift: [19.704, 0.24 kp - 0.1]
-      
-      battery_connector:  
+
+      battery_connector: &battery_connector
         what: ceoloide/battery_connector_jst_ph_2
         where: matrix_inner_top
         params:
           BAT_P: BAT_P
           BAT_N: GND
-          reversible: true
-          use_rectangular_jumpers: true
+          side: B
           include_courtyard: false
         adjust:
           shift: [0.5 ks + 7.25, 0.375 kp -45.25]
           rotate: 90
+
+  # The same parts on the mirrored points. Footprints keep their own orientation,
+  # so the side-actuated power switch turns to face the right board's outer edge.
+  splitzmk_right:
+    template: kicad8
+    outlines:
+      main:
+        outline: _pcb_outline_right
+    footprints:
+      m2_screws: {<<: *m2_screws, asym: clone}
+      m2_spacers: {<<: *m2_spacers, asym: clone}
+      key_switches_outer: {<<: *key_switches_outer, asym: clone}
+      key_switches_inner: {<<: *key_switches_inner, asym: clone}
+      diodes: {<<: *diodes, asym: clone}
+      mcu: {<<: *mcu, asym: clone}
+      jlcpcb_order_number_text: {<<: *jlcpcb_order_number_text, asym: clone}
+      nice_view: {<<: *nice_view, asym: clone}
+      on_off_switch:
+        <<: *on_off_switch
+        asym: clone
+        adjust:
+          shift: [1.5 ks -0.5, 0.375 kp -46.50]
+          rotate: 180
+      reset_switch: {<<: *reset_switch, asym: clone}
+      battery_connector: {<<: *battery_connector, asym: clone}
+
 cases:
   splitzmk_bottom_tray:
     - what: outline

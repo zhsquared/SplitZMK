@@ -17,13 +17,17 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
 
-## Board
+## Boards
 
-The board, `splitzmk_wireless`, is reversible, uses a nice!nano footprint, and takes MX switches in hot-swap sockets. The halves connect over Bluetooth. Each half has a nice!view display footprint, power and reset switches, and a JST-PH battery connector.
+SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergogen mirrors the left half to make the right. The halves connect over Bluetooth, and each takes MX switches in hot-swap sockets.
 
-| Wireless, top | Wireless, bottom |
+Each board is single-sided. The switches, nice!nano and nice!view sit on top; the hot-swap sockets, diodes, power and reset switches, and JST-PH battery connector sit on the bottom.
+
+The plates and bottom tray are generated for the left hand; flip them, or mirror the tray in the slicer, for the right.
+
+| Left, top | Right, top |
 | --- | --- |
-| ![SplitZMK wireless PCB, top](docs/images/splitzmk_wireless_autorouted-top.png) | ![SplitZMK wireless PCB, bottom](docs/images/splitzmk_wireless_autorouted-bottom.png) |
+| ![SplitZMK left PCB, top](docs/images/splitzmk_left_autorouted-top.png) | ![SplitZMK right PCB, top](docs/images/splitzmk_right_autorouted-top.png) |
 
 ## Build
 
@@ -36,7 +40,7 @@ npm ci --ignore-scripts
 ./build.sh
 ```
 
-`./build.sh` builds the board and the plates. The [generation guide](docs/ergogen.md) covers each step.
+`./build.sh` builds both boards and the plates. The [generation guide](docs/ergogen.md) covers each step.
 
 ## Firmware
 
