@@ -45,7 +45,15 @@ npm ci --ignore-scripts
 
 `./build.sh` builds both boards and the plates. The [generation guide](docs/ergogen.md) covers each step.
 
-## Firmware
+## 3D models
+
+Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the assembled board: switches, Kailh sockets, keycaps, the XIAO, the thumbstick, the power switch, diodes and filter parts.
+
+- **Where the models come from:** KiCad's own library (`${KICAD9_3DMODEL_DIR}`) for the diodes and 0603 parts. The rest are from their makers, through the `SPLITZMK_3DMODELS` path variable. They keep their makers' licenses, so they aren't committed.
+- **Fetching them:** [`fetch_3d_models.sh`](fetch_3d_models.sh) downloads them into a `3D models` folder beside the repository, or into `$SPLITZMK_3DMODELS` if it's set.
+- **Making KiCad find them:** point the `SPLITZMK_3DMODELS` path variable at that folder (Preferences > Configure Paths).
+- **The stick:** its model is the Alps RKJXV122400R, which uses the same holes. C&K's THB001P model needs a manual download.
+
 
 ZMK v0.3 firmware for the XIAO nRF52840 (ZMK board `seeeduino_xiao_ble`) is in [`firmware/`](firmware/):
 

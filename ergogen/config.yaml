@@ -439,6 +439,18 @@ pcbs:
           from: "{{column_net}}"
           to: "{{colrow}}"
           include_traces_vias: false
+          # 3D models come from ${SPLITZMK_3DMODELS} (see fetch_3d_models.sh) and
+          # KiCad's ${KICAD9_3DMODEL_DIR}. This footprint sits on the back, so KiCad
+          # flips its models; the 180° turn and offsets put the switch and keycap on top.
+          switch_3dmodel_filename: '"${SPLITZMK_3DMODELS}/kiswitch/SW_Cherry_MX_PCB.stp"'
+          switch_3dmodel_xyz_rotation: [180, 0, 0]
+          switch_3dmodel_xyz_offset: [0, 0, -1.6]
+          hotswap_3dmodel_filename: '"${SPLITZMK_3DMODELS}/kiswitch/SW_Hotswap_Kailh_MX.stp"'
+          hotswap_3dmodel_xyz_rotation: [180, 0, 0]
+          hotswap_3dmodel_xyz_offset: [0, 0, -1.6]
+          keycap_3dmodel_filename: '"${SPLITZMK_3DMODELS}/opk/row3_U1.step"'
+          keycap_3dmodel_xyz_rotation: [180, 0, 0]
+          keycap_3dmodel_xyz_offset: [0, 0, -12.6]
         adjust:
           rotate: switch_rotation
 
@@ -450,6 +462,7 @@ pcbs:
           from: "{{colrow}}"
           to: "{{row_net}}"
           include_tht: false
+          diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
           shift: [horizontal_diode_shift, vertical_diode_shift]
           rotate: 90 + diode_rotation
@@ -478,6 +491,11 @@ pcbs:
           D10: C5
           BAT_P: RAW
           BAT_N: GND
+          # Seeed's model stands on its side with USB at +x: this stands it up, turns
+          # USB to the footprint's top and centers its pin grid.
+          xiao_3dmodel_filename: '"${SPLITZMK_3DMODELS}/seeed_xiao/XIAO-nRF52840 v15.step"'
+          xiao_3dmodel_xyz_rotation: [-90, 0, -90]
+          xiao_3dmodel_xyz_offset: [6.11, -1.805, 0.25]
         adjust:
           rotate: 180
 
@@ -502,6 +520,11 @@ pcbs:
           from: BAT_P
           to: RAW
           side: B
+          # Alps's model stands on its side with pins at -z: this lays it flat with
+          # pins on the footprint's pads and the slider at the board edge.
+          switch_3dmodel_filename: '"${SPLITZMK_3DMODELS}/alps_ssss811101/SSSS811101.STEP"'
+          switch_3dmodel_xyz_rotation: [-90, 0, -90]
+          switch_3dmodel_xyz_offset: [0.265, 0, 0]
         adjust:
           shift: [-0.5 ks + 1.85, -6.5]
           rotate: 180
@@ -518,6 +541,10 @@ pcbs:
           GND: GND
           SW_A: C3
           SW_B: JOY_SW
+          # The Alps RKJXV122400R model stands in for the THB001P on the same holes;
+          # its pots sit opposite the footprint's, hence the half turn.
+          stick_3dmodel_filename: '"${SPLITZMK_3DMODELS}/alps_rkjxv122400r/rkjxv122400r/RKJXV122400R.STEP"'
+          stick_3dmodel_xyz_rotation: [0, 0, 180]
       # The diode and the axis filters (1 kΩ and 10 nF each) sit on the back,
       # between the stick's pins, inside its footprint on both halves.
       joystick_diode: &joystick_diode
@@ -527,6 +554,7 @@ pcbs:
           from: JOY_SW
           to: R3
           include_tht: false
+          diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
           shift: [0, -3.5]
       joystick_filter_rx: &joystick_filter_rx
@@ -537,6 +565,7 @@ pcbs:
           value: 1k
           from: JOY_X_POT
           to: JOY_X
+          passive_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step"'
         adjust:
           shift: [-2, 2.5]
           rotate: 90
@@ -548,6 +577,7 @@ pcbs:
           value: 1k
           from: JOY_Y_POT
           to: JOY_Y
+          passive_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step"'
         adjust:
           shift: [2, 2.5]
           rotate: 90
@@ -559,6 +589,7 @@ pcbs:
           value: 10nF
           from: JOY_X
           to: GND
+          passive_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"'
         adjust:
           shift: [-2, -1]
           rotate: 90
@@ -570,6 +601,7 @@ pcbs:
           value: 10nF
           from: JOY_Y
           to: GND
+          passive_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"'
         adjust:
           shift: [2, -1]
           rotate: 90
