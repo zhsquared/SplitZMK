@@ -1,0 +1,5 @@
+// The board's own keymap and transform on ZMK's mock key matrix. The cases
+// press keys by matrix row and column, so the transform is tested too.
+#include "../splitzmk.keymap"
+#include "../boards/shields/splitzmk/splitzmk-transform.dtsi"
+#include <dt-bindings/zmk/kscan_mock.h>
