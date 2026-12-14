@@ -14,6 +14,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 
 - [`ergogen/config.yaml`](ergogen/config.yaml): the design source (layout, outlines, footprints, nets, case).
 - [Generation guide](docs/ergogen.md): local setup, generating the boards, routing and fabrication exports.
+- [Bill of materials](docs/bom.md): parts for the breadboard test and for both halves, with part numbers.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
@@ -80,7 +81,7 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 | --- | --- |
 | D2 to D5 | Rows R0 to R3 |
 | D6 to D10 | Columns C1 to C5 |
-| D0, D1 (analog AIN0, AIN1) | Joystick X and Y, each through a 1 kΩ and 10 nF filter |
+| D0, D1 (analog AIN0, AIN1) | Joystick X and Y, each through a 1 kΩ and 1 nF filter |
 | NFC2 (P0.10, pad under the XIAO) | Powers the joystick's pots, so the firmware can switch them off |
 | NFC1 (P0.09, pad under the XIAO) | Kept for a fifth matrix row |
 | Matrix row R3, column C3 | Joystick press (the empty spot under the middle column) |
