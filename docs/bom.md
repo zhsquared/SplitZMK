@@ -29,14 +29,15 @@ Tools: a soldering iron and a multimeter.
 | PCB | 1 | 2 | `splitzmk_left`, `splitzmk_right` (JLCPCB, 5 minimum per design) | | |
 | Switch plate (FR-4, 1.6 mm) | 1 | 2 | `frontplate` | | Top |
 | Backplate (FR-4, 1.0 mm) | 1 | 2 | `backplate` | | Bottom |
-| Seeed XIAO nRF52840, no headers | 1 | 2 | Seeed [102010448](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010448/16652893) | | Top, soldered flat by its edge pads; its battery and NFC pads solder through holes from the back |
+| Seeed XIAO nRF52840, no headers | 1 | 2 | Seeed [102010448](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010448/16652893) | | Back, soldered flat by its edge pads; its battery and NFC pads solder through holes from the top |
 | Key switch, MX, 3-pin or 5-pin | 18 | 36 | Your choice | | Top |
 | Keycap, MX, 1U | 18 | 36 | Your choice | | Top |
 | Hotswap socket, Kailh MX | 18 | 36 | Kailh CPG151101S11 | [C2803348](https://www.lcsc.com/product-detail/C2803348.html) | Back |
-| Diode, 1N4148W, SOD-123 | 19 | 38 | 1N4148W | [C81598](https://www.lcsc.com/product-detail/C81598.html) | Back: 18 keys and the stick press |
+| Diode, 1N4148W, SOD-123 | 24 | 48 | 1N4148W | [C81598](https://www.lcsc.com/product-detail/C81598.html) | Back: 18 keys and the stick press. Top: the 5-way's 5 contacts |
 | Thumbstick | 1 | 2 | C&K [THB001P](https://www.digikey.com/en/products/detail/c-k/THB001P/11687191); the Alps RKJXV122400R fits the same holes | | Top |
 | Resistor, 1 kΩ, 0603 | 2 | 4 | UNI-ROYAL 0603WAF1001T5E | [C21190](https://www.lcsc.com/product-detail/C21190.html) | Back, stick filter |
 | Capacitor, 1 nF, 0603, X7R, 50 V | 2 | 4 | Samsung CL10B102KB8NNNC | [C1588](https://www.lcsc.com/product-detail/C1588.html) | Back, stick filter |
+| 5-way switch | 1 | 2 | Alps SKRHADE010 (SKRHABE010 fits the same pads) | | Top, under the ring column |
 | Power switch | 1 | 2 | Alps SSSS811101 | | Back, at the outer edge |
 | LiPo battery, 3.7 V, with protection | 1 | 2 | Size set by the case | | Battery pads on the back |
 | M2 standoffs and screws | 5 | 10 | Lengths set by the case | | Mounting holes |
@@ -46,6 +47,6 @@ Tools: a soldering iron and a multimeter.
 
 ## Not in the design yet
 
-- One 5-way switch per half; the part is chosen at layout.
+- A cap for each 5-way switch. Its stem (φ3 mm) stops 5 mm above the board, well below the keycaps, so it needs a tall custom cap.
 - The USB-C link between the halves.
 - The case, which sets the battery size and the standoff lengths.
