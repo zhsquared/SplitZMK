@@ -5,27 +5,22 @@ meta:
   ref: &kb_ref "SplitZMK v0.1"
   author: zhsquared
   url: &kb_url https://github.com/zhsquared/SplitZMK
-  # footprint: &switch_footprint "ceoloide/switch_mx"
-  footprint: &switch_footprint "ceoloide/switch_choc_v1_v2"
+  footprint: &switch_footprint "ceoloide/switch_mx"
   switch:
-    # $extends: presets.mx
-    # $extends: presets.choc_v1
-    $extends: presets.choc_v2
+    $extends: presets.mx
 
 presets:
-  # These presets provide different layout options
-  # Select a preset in the `units` section below
-  # Note: The appropriate switch footprint will still need to be set in the `pcb` section
+  # Switch dimensions and the component offsets that depend on the switch.
   mx:
     # Key and keycap measures
     kx: u # spacing between key centers (X-axis)
     ky: u # spacing between key centers (Y-axis)
-    ks: 19 # horizontal space between columns (default: 19)
-    kp: 19 # vertical padding between keys (deafult: 19)
-    kcow: 14 # key cutout hole width (cherry: 14, choc: 13.8)
-    kcoh: 14 # key cutout hole height (cherry: 14, choc: 13.8)
-    keycw: 18 # keycap width (cherry: 18, choc: 17.5)
-    keych: 18 # keycap height (cherry: 18, choc: 16.5)
+    ks: 19 # horizontal space between columns
+    kp: 19 # vertical padding between keys
+    kcow: 14 # key cutout hole width
+    kcoh: 14 # key cutout hole height
+    keycw: 18 # keycap width
+    keych: 18 # keycap height
     led_pos_x: 0 # Led X position relative to the switch center
     led_pos_y: -4.75 # Led Y position relative to the switch center
     led_rotation: 180 # Led rotation
@@ -34,33 +29,6 @@ presets:
     horizontal_diode_shift: 7.4
     diode_rotation: 0 # Diode rotation
     switch_rotation: 0 # Hotswap north, led south
-  choc_v1:
-    # Key and keycap measures
-    kx: cx # spacing between key centers (X-axis)
-    ky: cy # spacing between key centers (Y-axis)
-    ks: 18.5 # horizontal space between columns (default: 19)
-    kp: 17.5 # vertical padding between keys (deafult: 19)
-    kcow: 13.8 # key cutout hole width (cherry, choc v2: 14, choc v1: 13.8)
-    kcoh: 13.8 # key cutout hole height (cherry, choc v2: 14, choc v1: 13.8)
-    keycw: 17.5 # keycap width (cherry: 18, choc: 17.5)
-    keych: 16.5 # keycap height (cherry: 18, choc: 16.5)
-    led_pos_x: 0 # Led X position relative to the switch center
-    led_pos_y: 4.7 # Led Y position relative to the switch center
-    led_rotation: 0 # Led rotation
-    vertical_underglow_shift: -kp + 7.8  # How much to shift underglow leds tied to keys
-    vertical_diode_shift: 1.5 # How much to shift to avoid overlap
-    horizontal_diode_shift: -0.5 kcow - 0.85
-    diode_rotation: -180 # Diode rotation
-    switch_rotation: 180 # Hotswap south, led north
-  choc_v2:
-    # Key and keycap measures
-    $extends: presets.choc_v1
-    kx: u # spacing between key centers (X-axis)
-    ky: u # spacing between key centers (Y-axis)
-    ks: 19 # horizontal space between columns (default: 19)
-    kp: 19 # vertical padding between keys (deafult: 19)
-    keycw: 18 # keycap width (cherry: 18, choc: 17.5)
-    keych: 18 # keycap height (cherry: 18, choc: 16.5)
 
 units:
   # The following statements will make the content of the preset
@@ -743,15 +711,9 @@ pcbs:
         params:
           reversible: true
           hotswap: true
-          # include_silkscreen: false
           from: "{{column_net}}"
           to: "{{colrow}}_B"
-          # The following parameters are specific to choc_v1_v2
-          # outer_pad_width_front: 1.6
           outer_pad_width_back: 1.6
-          choc_v2_support: true
-          choc_v1_support: false
-          include_stabilizer_pad: false
           include_traces_vias: false
         adjust:
           rotate: switch_rotation
@@ -764,15 +726,8 @@ pcbs:
         params:
           reversible: true
           hotswap: true
-          # include_silkscreen: false
           from: "{{column_net}}"
           to: "{{colrow}}_B"
-          # The following parameters are specific to choc_v1_v2
-          # outer_pad_width_front: 1.6
-          # outer_pad_width_back: 1.6
-          choc_v2_support: true
-          choc_v1_support: false
-          include_stabilizer_pad: false
           include_traces_vias: false
         adjust:
           rotate: switch_rotation
@@ -789,25 +744,6 @@ pcbs:
         adjust:
           shift: [horizontal_diode_shift,vertical_diode_shift]
           rotate: 90 + diode_rotation
-
-      # key_switches_f:
-      #   what: *switch_footprint
-      #   where: /key/
-      #   params:
-      #     side: F
-      #     reversible: false
-      #     hotswap: true
-      #     # include_silkscreen: false
-      #     from: "{{column_net}}"
-      #     to: "{{colrow}}_F"
-      #     # The following parameters are specific to choc_v1_v2
-      #     # outer_pad_width_front: 1.6
-      #     # outer_pad_width_back: 1.6
-      #     choc_v2_support: true
-      #     choc_v1_support: false
-      #     include_stabilizer_pad: false
-      #   adjust:
-      #     rotate: switch_rotation
 
       diodes_f:
         what: ceoloide/diode_tht_sod123

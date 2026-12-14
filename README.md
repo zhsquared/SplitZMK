@@ -19,7 +19,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 
 ## Boards
 
-Both boards are reversible, use a Pro Micro / nice!nano footprint, and currently take Choc v2 switches in hot-swap sockets.
+Both boards are reversible, use a Pro Micro / nice!nano footprint, and take MX switches in hot-swap sockets.
 
 | | Wired | Wireless |
 | --- | --- | --- |
