@@ -9,6 +9,7 @@ exec "$firmware/zmk.sh" sh -euc '
     if [ ! -x tools/bsim/bin/bs_2G4_phy_v1 ]; then
         west config manifest.group-filter -- +babblesim
         west update --fetch-opt=--filter=tree:0
+        mkdir -p build
         make -C tools/bsim everything >build/bsim.log 2>&1 || { tail -n 20 build/bsim.log; exit 1; }
     fi
 
@@ -19,6 +20,7 @@ exec "$firmware/zmk.sh" sh -euc '
         if [ -f "$dir/zephyr/module.yml" ]; then printf "%s;" "$dir"; fi
     done)
     cd zmk/app
+    mkdir -p build
     west build -p auto -d build/tests/ble/central -b nrf52_bsim tests/ble/central -- \
         -DZEPHYR_MODULES="$modules" >build/ble-host.log 2>&1 || { tail -n 20 build/ble-host.log; exit 1; }
     cp build/tests/ble/central/zephyr/zephyr.exe /west/tools/bsim/bin/ble_test_central.exe
