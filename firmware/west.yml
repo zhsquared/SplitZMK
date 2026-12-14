@@ -4,6 +4,8 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: fredforte
       url-base: https://github.com/FredForte
+    - name: badjeff
+      url-base: https://github.com/badjeff
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -13,5 +15,10 @@ manifest:
     - name: zmk-joystick
       remote: fredforte
       revision: 05210f03b99d170acaedd2b8f25f5ede6ad80475
+    # zmk-joystick's own shields name this module's settings, so the build needs
+    # it present; none of its code is compiled in.
+    - name: zmk-analog-input-driver
+      remote: badjeff
+      revision: c145ba92368ba4db7deefbca45c3cb8876a8961f
   self:
     path: firmware
