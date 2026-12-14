@@ -139,8 +139,8 @@ points:
       anchor:
         - ref: joystick
           shift: [-0.5 ks, -0.5 joystick_zone_height + 10.55]
-    # The 5-way switch's center, on the front above the XIAO, set so its pads clear
-    # the XIAO's NFC holes above and battery holes below.
+    # The 5-way area's center, on the front above the XIAO, high enough to leave
+    # room for the switch's diodes below.
     five_way:
       key.tags:
         - helper
@@ -477,18 +477,19 @@ pcbs:
           # its switch on both halves instead of following the mirror.
           resist: true
 
-      # On the back, so the 5-way switch can take its place on the front. The
-      # stick's filtered axes go to D0 and D1 (analog AIN0 and AIN1), NFC2 powers
-      # its pots so the firmware can switch them off, and NFC1 is the 5-way's row.
+      # The Plus, on the back, so the 5-way switch can take its place on the front;
+      # JLCPCB reflows it. The stick's filtered axes go to D0 and D1 (analog AIN0
+      # and AIN1), D15 (NFC2) powers its pots so the firmware can switch them off,
+      # and D14 (NFC1) is the 5-way's row.
       xiao: &xiao
-        what: splitzmk/mcu_xiao_nrf52840
+        what: splitzmk/mcu_xiao_nrf52840_plus
         where: xiao
         params:
           side: B
           D0: JOY_X
           D1: JOY_Y
-          NFC1: R4
-          NFC2: JOY_PWR
+          D14: R4
+          D15: JOY_PWR
           D2: R0
           D3: R1
           D4: R2
@@ -500,7 +501,8 @@ pcbs:
           D10: C5
           BAT_P: RAW
           BAT_N: GND
-          # Seeed's model stands on its side with USB at +x: this stands it up, turns
+          # Seeed publishes no Plus model, so the plain XIAO's, with the same outline,
+          # stands in. It stands on its side with USB at +x: this stands it up, turns
           # USB to the footprint's top and centers its pin grid.
           xiao_3dmodel_filename: '"${SPLITZMK_3DMODELS}/seeed_xiao/XIAO-nRF52840 v15.step"'
           xiao_3dmodel_xyz_rotation: [-90, 0, -90]
@@ -613,7 +615,9 @@ pcbs:
 
       # Turned 45° so its directions line up with the board. Each contact closes
       # to the common, which is row R4; the diodes below it lead in from the
-      # columns. resist keeps the turn and the diode row the same on both halves.
+      # columns. It sits 1.5 mm to the left so its boss holes clear the XIAO's
+      # battery pads on the back. The XIAO isn't mirrored, so resist keeps the
+      # offset, the turn and the diode row the same on both halves.
       five_way: &five_way
         what: splitzmk/five_way_skrh
         where: five_way
@@ -626,6 +630,7 @@ pcbs:
           COMMON: R4
           switch_3dmodel_filename: '"${SPLITZMK_3DMODELS}/alps_skrhade010/SKRHADE010/SKRHAD.STEP"'
         adjust:
+          shift: [-1.5, 0]
           rotate: 45
           resist: true
       five_way_diode_a: &five_way_diode_a
