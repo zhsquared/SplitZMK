@@ -544,8 +544,9 @@ pcbs:
           # its pots sit opposite the footprint's, hence the half turn.
           stick_3dmodel_filename: '"${SPLITZMK_3DMODELS}/alps_rkjxv122400r/rkjxv122400r/RKJXV122400R.STEP"'
           stick_3dmodel_xyz_rotation: [0, 0, 180]
-      # The diode and the axis filters (1 kΩ and 10 nF each) sit on the back,
-      # between the stick's pins, inside its footprint on both halves.
+      # The diode and the axis filters (1 kΩ and 1 nF each) sit on the back,
+      # between the stick's pins, inside its footprint on both halves. The pots are
+      # powered only during each reading, and 1 nF settles within the 40 µs sample.
       joystick_diode: &joystick_diode
         what: splitzmk/diode_sod123
         where: stick
@@ -584,7 +585,7 @@ pcbs:
         where: stick
         params:
           designator: C
-          value: 10nF
+          value: 1nF
           from: JOY_X
           to: GND
           passive_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"'
@@ -596,7 +597,7 @@ pcbs:
         where: stick
         params:
           designator: C
-          value: 10nF
+          value: 1nF
           from: JOY_Y
           to: GND
           passive_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"'

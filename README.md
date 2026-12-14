@@ -80,7 +80,7 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 | --- | --- |
 | D2 to D5 | Rows R0 to R3 |
 | D6 to D10 | Columns C1 to C5 |
-| D0, D1 (analog AIN0, AIN1) | Joystick X and Y, each through a 1 kΩ and 10 nF filter |
+| D0, D1 (analog AIN0, AIN1) | Joystick X and Y, each through a 1 kΩ and 1 nF filter |
 | NFC2 (P0.10, pad under the XIAO) | Powers the joystick's pots, so the firmware can switch them off |
 | NFC1 (P0.09, pad under the XIAO) | Kept for a fifth matrix row |
 | Matrix row R3, column C3 | Joystick press (the empty spot under the middle column) |
