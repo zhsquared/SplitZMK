@@ -1,0 +1,14 @@
+#include "../right.dtsi"
+
+// The right half taps its pinky's top key (row 0, its column 0, the keymap's
+// column 5: ;) at 12 s, then its 5-way's up (row 4, its column 1: Up) at 13.2 s.
+// A mock event waits its time after it fires.
+&kscan {
+    events = <
+        ZMK_MOCK_RELEASE(0,0,6000)
+        ZMK_MOCK_PRESS(0,0,200)
+        ZMK_MOCK_RELEASE(0,0,1000)
+        ZMK_MOCK_PRESS(4,1,200)
+        ZMK_MOCK_RELEASE(4,1,10)
+    >;
+};

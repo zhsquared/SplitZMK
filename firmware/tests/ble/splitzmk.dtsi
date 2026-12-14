@@ -1,0 +1,12 @@
+// Both halves on ZMK's simulated nRF52 (nrf52_bsim): the board's own keymap,
+// transform and right-stick link, with mock keys in place of the matrix. Each
+// case's nrf52_bsim.keymap builds the left half (the central); adding its
+// peripheral.overlay builds the right half.
+#include "../../splitzmk.keymap"
+#include "../../boards/shields/splitzmk/splitzmk-transform.dtsi"
+#include "../../boards/shields/splitzmk/splitzmk-split.dtsi"
+#include <dt-bindings/zmk/kscan_mock.h>
+
+&right_stick_listener {
+    status = "okay";
+};

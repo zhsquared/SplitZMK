@@ -1,0 +1,6 @@
+#include "../splitzmk.dtsi"
+
+&kscan {
+    /delete-property/ exit-after;
+    events = <>;
+};

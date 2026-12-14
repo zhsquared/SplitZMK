@@ -1,0 +1,22 @@
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+// The right half, as in splitzmk_right.overlay: its columns follow the left
+// half's five, and its stick feeds the link to the left half. A mock stands in
+// for the stick; it stays still unless a case gives it events, since its
+// placeholder event is due after the 50 s simulation ends.
+/ {
+    mock_stick: mock_stick {
+        compatible = "zmk,input-mock";
+        event-startup-delay = <60000>;
+        event-period = <2000>;
+        events = <INPUT_EV_REL INPUT_REL_X 0 1>;
+    };
+};
+
+&default_transform {
+    col-offset = <5>;
+};
+
+&right_stick_split {
+    device = <&mock_stick>;
+};
