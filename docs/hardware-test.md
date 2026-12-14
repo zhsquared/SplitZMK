@@ -14,7 +14,7 @@ The parts are in the [bill of materials](bom.md#breadboard-test). Commands are f
 
 ## 1. Prepare the parts
 
-1. **NFC wires.** Solder a 15 cm length of 30 AWG wire to each of the NFC1 and NFC2 pads on the back of each XIAO, and label them. [Seeed's back pinout](https://files.seeedstudio.com/wiki/XIAO-BLE/XIAO_nRF52840_back_pinout.png) labels the pads; they're the two at the end away from the USB port. Run the wires out past the board's edge, since the back faces the breadboard.
+1. **NFC wires.** Solder a 15 cm length of 30 AWG wire to each of the NFC1 and NFC2 pads on the back of each XIAO, and label them. [Seeed's back pinout](https://files.seeedstudio.com/wiki/XIAO-BLE/XIAO_nRF52840_back_pinout.png) labels the pads; they're the two at the end away from the USB port. NFC2 (P0.10) is the one nearer the VUSB, GND and 3V3 edge; NFC1 (P0.09) is nearer the middle. Seeed's design files give the two test pads the opposite reference names, so go by position. Run the wires out past the board's edge, since the back faces the breadboard.
 2. **Stick wires.** Solder a 15 cm wire to eight of the stick's pins: the three X pins, the three Y pins, one pin of the switch row nearer the stick and one pin of the far switch row. Label each wire as you go.
 
 Pin names, looking down at the stick's knob with the Y pins pointing away from you and the X pins on your right:
