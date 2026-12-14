@@ -53,7 +53,7 @@ class NetlistCheckTest(unittest.TestCase):
         self.assertIn('pinky_home is row 0 but sits below pinky_top', self.problems(firmware=firmware))
 
     def test_swapped_transform_columns(self):
-        firmware = self.firmware('boards/shields/splitzmk/splitzmk.dtsi',
+        firmware = self.firmware('boards/shields/splitzmk/splitzmk-transform.dtsi',
                                  'RC(0,0) RC(0,1)', 'RC(0,1) RC(0,0)')
         self.assertIn('keymap row 0: ring_top comes before pinky_top but sits to its right',
                       self.problems(firmware=firmware))
