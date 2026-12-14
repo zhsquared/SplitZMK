@@ -20,10 +20,17 @@
 //    analog-capable pins (AIN0, AIN1, AIN4, AIN5, AIN2, AIN3).
 //  BAT_P, BAT_N: nets of the battery pads on the underside.
 //  NFC1, NFC2: nets of the NFC pads (P0.09 and P0.10) on the underside.
+//  xiao_3dmodel_filename: default is ''
+//    the XIAO's 3D model, quoted, for example '"${VAR}/model.step"'; none if empty.
+//  xiao_3dmodel_xyz_offset, xiao_3dmodel_xyz_rotation: default [0, 0, 0]
+//    the model's offset (mm) and rotation (degrees) to line it up with the pads.
 
 module.exports = {
   params: {
     designator: 'MCU',
+    xiao_3dmodel_filename: '',
+    xiao_3dmodel_xyz_offset: [0, 0, 0],
+    xiao_3dmodel_xyz_rotation: [0, 0, 0],
     D0: { type: 'net', value: 'D0' },
     D1: { type: 'net', value: 'D1' },
     D2: { type: 'net', value: 'D2' },
@@ -69,6 +76,12 @@ module.exports = {
     pads += hole('17', 3.8, 9.237, p.NFC1)
     pads += hole('18', 5.705, 9.237, p.NFC2)
 
+    const model = p.xiao_3dmodel_filename ? `
+    (model ${p.xiao_3dmodel_filename}
+      (offset (xyz ${p.xiao_3dmodel_xyz_offset.join(' ')}))
+      (scale (xyz 1 1 1))
+      (rotate (xyz ${p.xiao_3dmodel_xyz_rotation.join(' ')}))
+    )` : ''
     return `
   (footprint "splitzmk:mcu_xiao_nrf52840"
     (layer "F.Cu")
@@ -78,7 +91,7 @@ module.exports = {
     (attr smd)
     (fp_rect (start -8.9 -10.55) (end 8.9 10.4) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
     (fp_rect (start -9.7 -11) (end 9.7 10.85) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
-    (fp_text user "USB" (at 0 -8.9 ${p.r}) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))${pads}
+    (fp_text user "USB" (at 0 -8.9 ${p.r}) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))${pads}${model}
   )
 `
   }
