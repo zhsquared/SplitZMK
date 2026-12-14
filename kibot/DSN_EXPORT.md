@@ -91,8 +91,8 @@ import fails before a board exists, no autorouted preview is generated.
 
 CI invokes the same `build.sh` and pulls the same toolchain image, retaining
 unfiltered DRC reports with its artifacts. Each board has its own artifact:
-`splitzmk_left`, `splitzmk_right`, `backplate`, `frontplate`, and
-`controller_overlay`. Each keyboard artifact includes only that board's source,
+`splitzmk_left`, `splitzmk_right`, `backplate` and `frontplate`.
+Each keyboard artifact includes only that board's source,
 autorouted and manually routed files, fabrication ZIPs, images, and routing
 reports. Plate artifacts include that plate's PCB, fabrication ZIP, images,
 outline, and DRC report. Shared tray files and PCB/preview outlines are uploaded

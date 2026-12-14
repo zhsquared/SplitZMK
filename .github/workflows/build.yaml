@@ -83,19 +83,6 @@ jobs:
             reports/routing/frontplate.json
             !pcbs/*-bak
 
-      - name: Persist controller_overlay
-        if: always() && strategy.job-index == 0
-        uses: actions/upload-artifact@v7
-        with:
-          name: controller_overlay
-          path: |
-            gerbers/controller_overlay.zip
-            docs/images/controller_overlay-*.png
-            outlines/controller_overlay.*
-            pcbs/controller_overlay.kicad_*
-            reports/routing/controller_overlay.json
-            !pcbs/*-bak
-
       - name: Persist shared case and outline geometry
         if: always() && strategy.job-index == 0
         uses: actions/upload-artifact@v7
