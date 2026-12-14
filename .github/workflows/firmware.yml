@@ -35,3 +35,19 @@ jobs:
       - name: Run the keymap tests
         run: firmware/tests/run.sh
 
+  # The left half's real firmware on a simulated nRF52840 (Renode): the key
+  # matrix, the 5-way, the stick, the battery reading and Bluetooth start-up.
+  renode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the Renode tests
+        run: firmware/sim/run.sh
+        env:
+          SPLITZMK_SIM_RESULTS: ${{ runner.temp }}/renode
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: renode-results
+          path: ${{ runner.temp }}/renode

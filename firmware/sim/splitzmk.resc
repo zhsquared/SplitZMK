@@ -1,0 +1,33 @@
+:name: SplitZMK half
+:description: One SplitZMK half's firmware on a simulated XIAO nRF52840 Plus. Put this folder on the path (path add) and set $elf first.
+
+include @KeyMatrix.cs
+include @Saadc.cs
+
+mach create "splitzmk"
+machine LoadPlatformDescription @splitzmk.repl
+
+# Chip values Renode's nRF52840 leaves at 0 or doesn't store: the flash page size
+# and count (4 KB, 256 pages), which size the settings storage, and the NFC pins
+# set as GPIOs, which a real board writes once and then resets to apply.
+sysbus Tag <0x10000010, 0x10000013> "FICR_CODEPAGESIZE" 0x1000
+sysbus Tag <0x10000014, 0x10000017> "FICR_CODESIZE" 0x100
+sysbus Tag <0x1000120C, 0x1000120F> "UICR_NFCPINS" 0xFFFFFFFE
+
+# Renode doesn't implement the GPIO LATCH register, and the nRF driver reads it
+# to learn which pin woke the matrix; report the pins sensing now.
+sysbus SetHookAfterPeripheralRead gpio0 "if offset == 0x20: value = sum([1 << pin.Id for pin in self.Pins if pin.IsSensing])"
+sysbus SetHookAfterPeripheralRead gpio1 "if offset == 0x20: value = sum([1 << pin.Id for pin in self.Pins if pin.IsSensing])"
+
+# The settings storage (0xEC000, 32 KB) starts erased, as on a new chip.
+python "from System import Array, Byte; self.Machine.SystemBus.WriteBytes(Array[Byte]([0xFF] * 0x8000), 0xEC000)"
+
+# The app sits after the bootloader's area, at 0x27000.
+macro reset
+"""
+    sysbus LoadELF $elf
+    cpu VectorTableOffset 0x27000
+    cpu SP `sysbus ReadDoubleWord 0x27000`
+    cpu PC `sysbus ReadDoubleWord 0x27004`
+"""
+runMacro $reset
