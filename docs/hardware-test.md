@@ -6,6 +6,7 @@ This test runs the real firmware on two XIAOs and one stick on breadboards, befo
 - The stick driver reads both axes through the 1 kΩ and 1 nF filters.
 - The battery reading (every 60 s) doesn't stop the stick.
 - Keys and the stick press work through the matrix and its diodes.
+- NFC1 works as the 5-way switch's row, and the stick's power pulses on NFC2 don't leak into it.
 - The right stick's motion reaches the computer through the left half.
 - Which way each axis runs, so the firmware's directions match the boards.
 
@@ -13,7 +14,7 @@ The parts are in the [bill of materials](bom.md#breadboard-test). Commands are f
 
 ## 1. Prepare the parts
 
-1. **NFC2 wire.** Solder a 15 cm length of 30 AWG wire to the NFC2 pad on the back of each XIAO. [Seeed's back pinout](https://files.seeedstudio.com/wiki/XIAO-BLE/XIAO_nRF52840_back_pinout.png) labels it; it's one of the two pads at the end away from the USB port. Run the wire out past the board's edge, since the back faces the breadboard.
+1. **NFC wires.** Solder a 15 cm length of 30 AWG wire to each of the NFC1 and NFC2 pads on the back of each XIAO, and label them. [Seeed's back pinout](https://files.seeedstudio.com/wiki/XIAO-BLE/XIAO_nRF52840_back_pinout.png) labels the pads; they're the two at the end away from the USB port. Run the wires out past the board's edge, since the back faces the breadboard.
 2. **Stick wires.** Solder a 15 cm wire to eight of the stick's pins: the three X pins, the three Y pins, one pin of the switch row nearer the stick and one pin of the far switch row. Label each wire as you go.
 
 Pin names, looking down at the stick's knob with the Y pins pointing away from you and the X pins on your right:
@@ -87,7 +88,17 @@ Test keys: each is a tactile button from a column pin to a 1N4148's plain end, w
 | 3 | D9 (C4) | D2 (R0) | p |
 | 4 | D10 (C5) | D3 (R1) | g |
 
-With the stick's press on C3 and R3, the four buttons and the press reach every row and column.
+With the stick's press on C3 and R3, the four buttons and the press reach every row and column of R0 to R3.
+
+5-way stand-ins: five more buttons wired the same way, each from a column pin through its own diode, with all five banded ends on the NFC1 wire (row R4). On the boards, the 5-way switch's contacts take these places.
+
+| Button | Column pin | Types |
+| --- | --- | --- |
+| 5 | D6 (C1) | Left arrow |
+| 6 | D7 (C2) | Up arrow |
+| 7 | D8 (C3) | Down arrow |
+| 8 | D9 (C4) | Right arrow |
+| 9 | D10 (C5) | Enter |
 
 ## 5. Test the left half
 
@@ -99,6 +110,8 @@ With the stick's press on C3 and R3, the four buttons and the press reach every 
 | Startup log | One `ch 0 calibrated: avg:...` and one `ch 1 calibrated: avg:...` line, about a second after plugging in. Errors such as `AVDD GPIO not ready` or `Could not setup channel` mean the stick isn't running. |
 | Keys | In a text editor, buttons 1 to 4 type `q`, `x`, `p`, `g`. |
 | Stick press | Right-clicks (a context menu opens). |
+| 5-way row | Buttons 5 to 9 type the left, up, down and right arrows and Enter. |
+| No stray presses | While you move the stick, no arrows or Enter appear on their own. |
 | Scrolling | With the OS's natural scrolling off: away from you scrolls up, toward you scrolls down, right scrolls right, left scrolls left. |
 | Rest | Let go of the stick: nothing scrolls for 10 seconds. |
 | Battery reading | Keep scrolling now and then for 3 minutes: scrolling still works after the 1 and 2 minute marks. |
@@ -108,7 +121,7 @@ A dead stick with clean startup logs points at NFC2: with no power on the pots, 
 
 ## 6. Test the right half
 
-1. Move the stick and its parts to the second breadboard and wire them to the right XIAO as in section 4, with four buttons the same way.
+1. Move the stick and its parts to the second breadboard and wire them to the right XIAO as in section 4, with the nine buttons the same way.
 2. Hold the stick as it sits on the right board, a half turn from the left's: **Y pins toward you, X pins on your left.**
 3. Plug in the left XIAO, then the right one (by USB to the computer or to a phone charger). Keep your hands off the stick for a second after each. The halves find each other on their own; the right one's log is on the next port, such as `tio /dev/ttyACM1`.
 
@@ -116,6 +129,7 @@ A dead stick with clean startup logs points at NFC2: with no power on the pots, 
 | --- | --- |
 | Keys | Buttons 1 to 4 type `;`, `.`, `l`, `m`. |
 | Stick press | Left-clicks. |
+| 5-way row | Buttons 5 to 9 type the same as on the left half. |
 | Cursor | Away from you moves the cursor up, right moves it right. Speed rises gradually with tilt. |
 | Rest | Let go: the cursor stays still. |
 | Battery reading | Move the cursor now and then for 3 minutes: it still works after the 1 and 2 minute marks. |
@@ -139,12 +153,14 @@ All settings are in [`firmware/boards/shields/splitzmk/`](../firmware/boards/shi
 | Full tilt never reaches top speed | In `splitzmk.dtsi`, narrow `in-min` and `in-max` toward the logged `raw:` extremes. The driver keeps that range's width and centers it on the resting reading. |
 | Cursor too fast or slow | Change `out-min` and `out-max` (now -15 and 15) in `splitzmk.dtsi`; that also changes scrolling. |
 | Scrolling too fast or slow | Change `<&zip_scroll_scaler 1 40>` in `splitzmk_left.overlay`; a bigger second number scrolls slower. |
+| Stray arrows or Enter while the stick moves | NFC2's pulses reach NFC1 (row R4); record it, since the fix is a board change. |
 | Stick stops after about a minute | The battery reading conflicts with the stick's ADC readings; record it, since the fix is in the firmware. |
 
 ## Results to record
 
 - Left: keys, press, the four scroll directions, rest, after 3 minutes.
 - Right: keys, press, the four cursor directions, rest, after 3 minutes.
+- 5-way row: buttons 5 to 9 on each half, and any stray presses.
 - Startup `avg:` for each axis, and the `raw:` extremes for each direction.
 - Battery level shown (optional).
 - Anything that needed a change from section 8.

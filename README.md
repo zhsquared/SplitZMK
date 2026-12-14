@@ -60,7 +60,7 @@ Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the 
 
 ZMK v0.3 firmware for the XIAO nRF52840 (ZMK board `seeeduino_xiao_ble`) is in [`firmware/`](firmware/):
 
-- [`firmware/boards/shields/splitzmk/`](firmware/boards/shields/splitzmk/): the shield. It holds the key matrix, the thumbsticks, the left/right split, and battery reporting through the XIAO's divider.
+- [`firmware/boards/shields/splitzmk/`](firmware/boards/shields/splitzmk/): the shield. It holds the key matrix, the thumbsticks, the 5-way switches, the left/right split, and battery reporting through the XIAO's divider.
 - [`firmware/splitzmk.keymap`](firmware/splitzmk.keymap): the keymap.
 - [`firmware/splitzmk.conf`](firmware/splitzmk.conf): settings (pointing, the stick driver, sleep, battery levels).
 - [`firmware/west.yml`](firmware/west.yml): ZMK, plus [zmk-joystick](https://github.com/FredForte/zmk-joystick) for its `analog-axis-hires` stick driver.
@@ -79,6 +79,7 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 
 - The SZR36's three thumb keys per half map, outer to inner, onto the pinky's fourth key, the index thumb key and the inner thumb key: Esc, Tab, Backspace on the left; Space, Delete, Enter on the right.
 - **Sticks:** the left stick scrolls and the right stick moves the cursor; the right stick's motion reaches the computer through the left half. Pressing the left stick right-clicks and pressing the right stick left-clicks, on every layer.
+- **5-way switches:** arrow keys on both halves, with Enter on press, on every layer.
 - The Sym layer (hold Tab or Delete) adds Bluetooth profiles 0 to 3 on the right top row, and Bluetooth clear and USB/Bluetooth toggle on the right home row.
 
 | XIAO pin | Use |
@@ -87,7 +88,7 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 | D6 to D10 | Columns C1 to C5 |
 | D0, D1 (analog AIN0, AIN1) | Joystick X and Y, each through a 1 kΩ and 1 nF filter |
 | NFC2 (P0.10, pad on the XIAO's underside) | Powers the joystick's pots, so the firmware can switch them off |
-| NFC1 (P0.09, pad on the XIAO's underside) | Row R4: the 5-way switch's common. Its five contacts reach columns C1 to C5 through diodes. The firmware doesn't scan this row yet. |
+| NFC1 (P0.09, pad on the XIAO's underside) | Row R4: the 5-way switch's common. Its five contacts reach columns C1 to C5 through diodes. |
 | Matrix row R3, column C3 | Joystick press (the empty spot under the middle column) |
 | BAT+ (pad on the XIAO's underside) | Battery through the power switch |
 | P0.31, P0.14 (inside the XIAO) | Battery voltage reading |

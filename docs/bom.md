@@ -12,11 +12,11 @@ Order these first. The test runs the real firmware on two XIAOs before any PCB i
 | C&K THB001P thumbstick | 1 | [THB001P](https://www.digikey.com/en/products/detail/c-k/THB001P/11687191) | Wires get soldered to it, so buy it in addition to the keyboard's two. |
 | Resistor, 1 kΩ, through-hole | 2 | Any 1/4 W | Stick filter |
 | Ceramic capacitor, 1 nF, through-hole | 2 | Marked "102" | Stick filter |
-| Diode, 1N4148, through-hole (DO-35) | 10 | 1N4148 | One per test button, one for the stick press |
-| Tactile button, 6 x 6 mm, 4 pins | 8 | Any breadboard type | Test keys, four per half |
+| Diode, 1N4148, through-hole (DO-35) | 20 | 1N4148 | One per test button, one for the stick press |
+| Tactile button, 6 x 6 mm, 4 pins | 18 | Any breadboard type | Nine per half: four keys and five 5-way stand-ins |
 | Breadboard, 830 points | 2 | Any | One per half |
 | Jumper wires, male to male | 1 pack | Any | |
-| Hookup wire, 30 AWG | About 1 m | Any | To the NFC2 pad on the XIAO's back, and to the stick's pins |
+| Hookup wire, 30 AWG | About 1 m | Any | To the NFC1 and NFC2 pads on the XIAO's back, and to the stick's pins |
 | USB-C data cable | 2 | Any | Charge-only cables don't flash. One works if you power the halves in turn. |
 | LiPo battery, 3.7 V, with protection and leads (optional) | 1 | Any small cell | Only for the battery test |
 
