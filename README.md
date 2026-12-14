@@ -8,7 +8,7 @@
   </a>
 </p>
 
-SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) by [ceoloide](https://github.com/ceoloide), a Corne-compatible split. The design in this repository is still Corney Island's v0.4 layout under SplitZMK's names; SplitZMK's own layout is in progress.
+SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) by [ceoloide](https://github.com/ceoloide), a Corne-compatible split, and keeps its build pipeline and column stagger.
 
 ## Contents
 
@@ -18,6 +18,8 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
 
 ## Boards
+
+Each half has 18 keys in 5 staggered columns. The pinky, index and inner columns are 4 keys tall, and the bottom keys of the index and inner columns are the thumb keys, in line with their columns. The ring and middle columns are 3 keys tall, leaving a spot under them for a joystick.
 
 SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergogen mirrors the left half to make the right. The halves connect over Bluetooth, and each takes MX switches in hot-swap sockets.
 
@@ -44,7 +46,7 @@ npm ci --ignore-scripts
 
 ## Firmware
 
-The [Corney Island wireless ZMK shield](https://github.com/ceoloide/corney-island-wireless-zmk-shield) matches the current pinout.
+SplitZMK's own ZMK shield is still to come. The rows and columns stay on the controller pins of the [Corney Island wireless ZMK shield](https://github.com/ceoloide/corney-island-wireless-zmk-shield), with the outer column's pin (P21) now free, but the key layout differs.
 
 ## Credits
 

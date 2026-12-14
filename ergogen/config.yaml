@@ -54,9 +54,11 @@ units:
   top_plate_thickness: 1.6
   internal_distance_between_plates: 4
 
-  # Thumb splay
-  splay_thumb_middle: 15
-  splay_thumb_far: 15
+  # Joystick spot under the ring and middle columns, at most 2U each way. Its top
+  # meets the middle column's bottom key; its bottom lines up with the pinky's
+  # fourth key.
+  joystick_zone_width: 2 ks
+  joystick_zone_height: 1.375 kp
 
 points:
   # The source points are the left half; Ergogen mirrors them into the right half.
@@ -64,21 +66,19 @@ points:
     ref: matrix_inner_top
     distance: 4 ks
   zones:
-    # Main key matrix
+    # Main key matrix. The lower row holds the pinky's fourth key and the two thumb
+    # keys under the index and inner columns; ring and middle leave it to the joystick.
     matrix:
       key:
         padding: kp
         spread: ks
-        tags: 
+        tags:
           - key
           - matrix_key
       anchor:
         rotate: hand_rotation
         shift: [100, -100] # Fix KiCad placement
       columns:
-        outer:
-          key:
-            column_net: C0
         pinky:
           key:
             column_net: C1
@@ -86,19 +86,29 @@ points:
           key:
             stagger: 0.25 kp
             column_net: C2
+          rows:
+            lower.skip: true
         middle:
           key:
             stagger: 0.125 kp
             column_net: C3
+          rows:
+            lower.skip: true
         index:
           key:
             stagger: -0.125 kp
             column_net: C4
+          rows:
+            lower.tags: [key, matrix_key, thumb_key]
         inner:
           key:
             stagger: -0.125 kp
             column_net: C5
+          rows:
+            lower.tags: [key, matrix_key, thumb_key]
       rows:
+        lower:
+          row_net: R3
         bottom:
           row_net: R2
         home:
@@ -106,157 +116,58 @@ points:
         top:
           row_net: R0
 
-    # Thumb cluster
-    thumbfan:
-      key:
-        padding: 0
-        spread: 0
-        stagger: 0
-        tags:
-          - key
-          - thumb_key
-      anchor:
-        ref: matrix_middle_bottom
-        shift: [0.5 ks, -kp -3]
-      columns:
-        near:
-          key:
-            column_net: C3
-        mid:
-          key:
-            splay: -splay_thumb_middle
-            column_net: C4
-            stagger: -2.750
-            spread: ks + 2
-        far:
-          key:
-            splay: -splay_thumb_far
-            rotate: 90
-            column_net: C5
-            stagger: 2.122
-            spread: ks + 3.463
-            tags:
-              - key
-              - thumb_key
-              - key_1_5u
-      rows:
-        home:
-          row_net: R3
-
     # Helper points
-    plate_outline_bottom_1:
+    joystick:
       key.tags:
         - helper
       anchor:
-        - ref: matrix_ring_bottom
-          shift: [ks * 0.465 + 0.005, -kp * 0.74 + 0.07]
-    plate_outline_bottom_2:
-      key.tags:
-        - helper
-      anchor:
-        - ref: thumbfan_near_home
-          shift: [-ks * 0.47 - 0.01, -kp * 0.475 - 0.05]
-    plate_outline_bottom_3:
-      key.tags:
-        - helper
-      anchor: 
-        - ref: thumbfan_far_home
-          shift: [-ks * 0.725 - 0.028,kp * 0.475 - 0.009]
-          affect: ['x','y']
-    plate_outline_bottom_4:
-      key.tags:
-        - helper
-      anchor: 
-        - ref: thumbfan_far_home
-          shift: [-ks * 0.725 - 0.028,-kp * 0.48 + 0.023]
-          affect: ['x','y']
+        - ref: matrix_middle_bottom
+          shift: [-0.5 ks, -0.5 kp - 0.5 joystick_zone_height]
 
-    mcu_cover_top_left:
-      key.tags:
-        - helper
-      anchor:
-        - ref: matrix_inner_top
-          shift: [ks * 0.53 + 0.043,kp * 0.35 - 0.015]
-    mcu_cover_top_right:
-      key.tags:
-        - helper
-      anchor:
-        - ref: mcu_cover_top_left
-          shift: [ks + 0.72,0]
-    mcu_cover_bottom_right:
-      key.tags:
-        - helper
-      anchor:
-        - ref: mcu_cover_top_right
-          shift: [0,-kp * 3.2 + 0.339]
-          rotate: (splay_thumb_middle + splay_thumb_far) * 2
-    mcu_cover_bottom_left:
-      key.tags:
-        - helper
-      anchor:
-        - aggregate:
-            method: intersect
-            parts:
-              - ref: mcu_cover_top_left
-              - ref: mcu_cover_bottom_right
-
-    plate_additional_outline_top:
-      key.tags:
-        - helper
-      anchor:
-        - ref: mcu_cover_top_left
-          shift: [-1.03,0]
-    plate_additional_outline_bottom_right:
-      key.tags:
-        - helper
-      anchor:
-        - ref: mcu_cover_bottom_right
-          shift: [-0.63,0]
-    plate_additional_outline_bottom_left:
-      key.tags:
-        - helper
-      anchor:
-        - aggregate:
-            method: intersect
-            parts:
-              - ref: plate_additional_outline_top
-              - ref: plate_additional_outline_bottom_right
-
-    screw_pcb_left_top:
+    # Spacer screws sit on column edges in the lower half of a key, clear of the
+    # hotswap sockets and diodes in its upper half.
+    screw_pcb_pinky_ring_top:
       key.tags:
         - helper
         - screw
       anchor:
         - ref: matrix_pinky_top
-          shift: [-0.5 ks, -0.5 kp]
-    screw_pcb_left_bottom:
+          shift: [0.5 ks, -5]
+    screw_pcb_pinky_ring_bottom:
       key.tags:
         - helper
         - screw
       anchor:
-        - ref: matrix_pinky_home
-          shift: [-0.5 ks, -0.5 kp]
-    screw_pcb_right_top:
+        - ref: matrix_pinky_bottom
+          shift: [0.5 ks, -5]
+    screw_pcb_middle_index:
+      key.tags:
+        - helper
+        - screw
+      anchor:
+        - ref: matrix_index_home
+          shift: [-0.5 ks, -5]
+    screw_pcb_index_inner:
       key.tags:
         - helper
         - screw
       anchor:
         - ref: matrix_inner_top
           shift: [-0.5 ks -0.032, -0.5 kp +1.139]
-    screw_pcb_thumbfan_left:
+    screw_pcb_joystick_left:
       key.tags:
         - helper
         - screw
       anchor:
-        - ref: thumbfan_near_home
-          shift: [-0.5 ks -4.343, kp * 0.375 +0.01]
-    screw_pcb_thumbfan_right:
+        - ref: joystick
+          shift: [-0.5 joystick_zone_width + 3.5, -0.5 joystick_zone_height + 3.5]
+    screw_pcb_joystick_right:
       key.tags:
         - helper
         - screw
       anchor:
-        - ref: thumbfan_far_home
-          shift: [0, 0.5 kp +2.631]
+        - ref: joystick
+          shift: [0.5 joystick_zone_width - 3.5, -0.5 joystick_zone_height + 3.5]
     screw_mcu_cover_left:
       key.tags:
         - helper
@@ -297,11 +208,6 @@ outlines:
       operation: stack
     - what: rectangle
       where:
-        - [key_1_5u, "-/^mirror_/"]
-      size: [kx*1.5, ky]
-      operation: stack
-    - what: rectangle
-      where:
         - [/key/, "-/^mirror_/"]
       size: [kcow, kcoh]
       operation: stack
@@ -316,11 +222,6 @@ outlines:
       where:
         - [key, "-/^mirror_/"]
       size: [keycw, keych]
-    - what: rectangle
-      fillet: 2
-      where:
-        - [key_1_5u, "-/^mirror_/"]
-      size: [keycw*1.5, keych]
   _hex_outline:
     - what: rectangle
       where:
@@ -345,55 +246,62 @@ outlines:
       where:
         - [/key/, "-/^mirror_/"]
       size: [kcow, kcoh]
-  _backplate_additional_outline:
-    - what: polygon
-      points:
-        - ref: mcu_cover_top_left
-        - ref: mcu_cover_top_right
-        - ref: mcu_cover_bottom_right
-        - ref: mcu_cover_bottom_left
+
+  # Board shape: the key areas, bound to their neighbors so staggered columns join,
+  # plus the joystick spot and the controller area. Each part has a `_right` twin
+  # with `asym: clone`, which places it on the mirrored points.
+  _keys:
+    - &keys_part
+      what: rectangle
+      where:
+        - [key, "-/^mirror_/"]
+      size: [kx, ky]
+      bound: true
+  _keys_right:
+    - {<<: *keys_part, asym: clone}
+  _joystick_zone:
+    # 1 mm taller than the spot so it overlaps the middle column's bottom key.
+    - &joystick_zone_part
+      what: rectangle
+      where: joystick
+      size: [joystick_zone_width, joystick_zone_height + 1]
+      adjust:
+        shift: [0, 0.5]
+  _joystick_zone_right:
+    - {<<: *joystick_zone_part, asym: clone}
+  _mcu_area:
+    # From the inner column's edge past the power switch, and from the controller's
+    # top down past the battery connector and the cover screws.
+    - &mcu_area_part
+      what: rectangle
+      where: matrix_inner_top
+      size: [20.6, 58.6]
+      adjust:
+        shift: [19.55, -22.7]
+  _mcu_area_right:
+    - {<<: *mcu_area_part, asym: clone}
+
   _matrix_outline:
-    - what: polygon
-      points:
-        - ref: matrix_outer_top
-          shift: [-ks * 0.47 +0.01, kp * 0.475 -0.015]
-        - ref: matrix_ring_top
-          shift: [-ks * 0.47 +0.01, kp * 0.225 -0.014]
-        - ref: matrix_ring_top
-          shift: [-ks * 0.47 +0.01, kp * 0.475 -0.015]
-        - ref: matrix_middle_top
-          shift: [-ks * 0.47 +0.01, kp * 0.35 -0.015]
-        - ref: matrix_middle_top
-          shift: [-ks * 0.47 +0.01, kp * 0.468 -0.005]
-        - ref: matrix_middle_top
-          shift: [ks * 0.478, kp * 0.468 -0.005]
-        - ref: matrix_middle_top
-          shift: [ks * 0.478, kp * 0.35 -0.015]
-        - ref: matrix_index_top
-          shift: [ks * 0.478, kp * 0.475 -0.015]
-        - ref: matrix_index_top
-          shift: [ks * 0.478, kp * 0.34 +0.052]
-        - ref: matrix_inner_top
-          shift: [ks * 0.478, kp * 0.468 -0.005]
-        - ref: plate_additional_outline_top
-        - ref: plate_additional_outline_bottom_left
-        - ref: plate_additional_outline_bottom_right
-        - ref: plate_outline_bottom_4
-        - ref: plate_outline_bottom_3
-        - ref: plate_outline_bottom_2
-        - ref: plate_outline_bottom_1
-        - ref: matrix_outer_bottom
-          shift: [-ks * 0.47 +0.012, -kp * 0.485 -0.025]
-  _plate_outline:
+    - what: outline
+      name: _keys
+    - what: outline
+      name: _joystick_zone
+  _matrix_outline_right:
+    - what: outline
+      name: _keys_right
+    - what: outline
+      name: _joystick_zone_right
+  _backplate_outline:
     - what: outline
       name: _matrix_outline
-    - what: polygon
-      points:
-        - ref: plate_additional_outline_top
-        - ref: mcu_cover_top_right
-        - ref: mcu_cover_bottom_right
-        - ref: plate_additional_outline_bottom_right
-        - ref: plate_additional_outline_bottom_left
+    - what: outline
+      name: _mcu_area
+  _backplate_outline_right:
+    - what: outline
+      name: _matrix_outline_right
+    - what: outline
+      name: _mcu_area_right
+
   _screws:
     - what: circle
       where:
@@ -414,12 +322,6 @@ outlines:
       where:
         - [/screw_mcu/, "-/^mirror_/"]
       radius: screw_radius
-  _backplate_outline:
-    - what: outline
-      name: _plate_outline
-    - what: outline
-      name: _backplate_additional_outline
-      operation: add
   _bottom_case_superlight_inner_outline:
     - what: outline
       name: _backplate_outline
@@ -461,62 +363,6 @@ outlines:
     - what: outline
       name: _backplate_outline
       fillet: fillet_radius
-  # The right board's outline. A ref to a mirrored point also mirrors its shift.
-  _backplate_additional_outline_right:
-    - what: polygon
-      points:
-        - ref: mirror_mcu_cover_top_left
-        - ref: mirror_mcu_cover_top_right
-        - ref: mirror_mcu_cover_bottom_right
-        - ref: mirror_mcu_cover_bottom_left
-  _matrix_outline_right:
-    - what: polygon
-      points:
-        - ref: mirror_matrix_outer_top
-          shift: [-ks * 0.47 +0.01, kp * 0.475 -0.015]
-        - ref: mirror_matrix_ring_top
-          shift: [-ks * 0.47 +0.01, kp * 0.225 -0.014]
-        - ref: mirror_matrix_ring_top
-          shift: [-ks * 0.47 +0.01, kp * 0.475 -0.015]
-        - ref: mirror_matrix_middle_top
-          shift: [-ks * 0.47 +0.01, kp * 0.35 -0.015]
-        - ref: mirror_matrix_middle_top
-          shift: [-ks * 0.47 +0.01, kp * 0.468 -0.005]
-        - ref: mirror_matrix_middle_top
-          shift: [ks * 0.478, kp * 0.468 -0.005]
-        - ref: mirror_matrix_middle_top
-          shift: [ks * 0.478, kp * 0.35 -0.015]
-        - ref: mirror_matrix_index_top
-          shift: [ks * 0.478, kp * 0.475 -0.015]
-        - ref: mirror_matrix_index_top
-          shift: [ks * 0.478, kp * 0.34 +0.052]
-        - ref: mirror_matrix_inner_top
-          shift: [ks * 0.478, kp * 0.468 -0.005]
-        - ref: mirror_plate_additional_outline_top
-        - ref: mirror_plate_additional_outline_bottom_left
-        - ref: mirror_plate_additional_outline_bottom_right
-        - ref: mirror_plate_outline_bottom_4
-        - ref: mirror_plate_outline_bottom_3
-        - ref: mirror_plate_outline_bottom_2
-        - ref: mirror_plate_outline_bottom_1
-        - ref: mirror_matrix_outer_bottom
-          shift: [-ks * 0.47 +0.012, -kp * 0.485 -0.025]
-  _plate_outline_right:
-    - what: outline
-      name: _matrix_outline_right
-    - what: polygon
-      points:
-        - ref: mirror_plate_additional_outline_top
-        - ref: mirror_mcu_cover_top_right
-        - ref: mirror_mcu_cover_bottom_right
-        - ref: mirror_plate_additional_outline_bottom_right
-        - ref: mirror_plate_additional_outline_bottom_left
-  _backplate_outline_right:
-    - what: outline
-      name: _plate_outline_right
-    - what: outline
-      name: _backplate_additional_outline_right
-      operation: add
   _pcb_outline_right:
     - what: outline
       name: _backplate_outline_right
@@ -545,7 +391,7 @@ outlines:
       operation: subtract
   _controller_overlay_outline:
     - what: outline
-      name: _backplate_additional_outline
+      name: _mcu_area
       fillet: fillet_radius
   controller_overlay:
     - what: outline
@@ -644,24 +490,10 @@ pcbs:
           hole_size: spacer_diameter
           hole_drill: spacer_diameter
 
-      key_switches_outer: &key_switches_outer
+      key_switches: &key_switches
         what: *switch_footprint
         where:
-          - [/outer_/, "-/^mirror_/"]
-        params:
-          hotswap: true
-          from: "{{column_net}}"
-          to: "{{colrow}}"
-          outer_pad_width_back: 1.6
-          include_traces_vias: false
-        adjust:
-          rotate: switch_rotation
-
-      key_switches_inner: &key_switches_inner
-        what: *switch_footprint
-        where:
-          - ["/matrix_(?:pinky|ring|middle|index|inner)_/", "-/^mirror_/"]
-          - [/thumb_key/, "-/^mirror_/"]
+          - [key, "-/^mirror_/"]
         params:
           hotswap: true
           from: "{{column_net}}"
@@ -689,7 +521,6 @@ pcbs:
         what: ceoloide/mcu_nice_nano
         where: matrix_inner_top
         params:
-          P21: C0
           P20: C1
           P19: C2
           P18: C3
@@ -769,8 +600,7 @@ pcbs:
     footprints:
       m2_screws: {<<: *m2_screws, asym: clone}
       m2_spacers: {<<: *m2_spacers, asym: clone}
-      key_switches_outer: {<<: *key_switches_outer, asym: clone}
-      key_switches_inner: {<<: *key_switches_inner, asym: clone}
+      key_switches: {<<: *key_switches, asym: clone}
       diodes: {<<: *diodes, asym: clone}
       mcu: {<<: *mcu, asym: clone}
       jlcpcb_order_number_text: {<<: *jlcpcb_order_number_text, asym: clone}
