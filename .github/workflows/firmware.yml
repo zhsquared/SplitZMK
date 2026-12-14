@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/firmware.yml'
       - 'firmware/**'
+      - 'kibot/check_netlist.py'
 
 jobs:
   build:
@@ -15,3 +16,13 @@ jobs:
     with:
       build_matrix_path: firmware/build.yaml
       config_path: firmware
+
+  # A firmware change can break the match with the committed boards' wiring.
+  netlist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check both boards' netlists against the firmware
+        run: |
+          python3 kibot/check_netlist.py pcbs/splitzmk_left.kicad_pcb
+          python3 kibot/check_netlist.py pcbs/splitzmk_right.kicad_pcb

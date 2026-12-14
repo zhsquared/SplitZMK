@@ -96,6 +96,8 @@ build_board() {
         echo "Missing board: $board" >&2
         return 1
     fi
+    # Wiring that disagrees with the firmware fails the board before routing.
+    run_container "$kicad_auto_image" python3 kibot/check_netlist.py "pcbs/$board.kicad_pcb"
     run_container "$kicad_auto_image" python3 kibot/configure_jlcpcb.py "pcbs/$board.kicad_pcb"
     # Unrouted connections are expected; retain the full pre-route report.
     run_container "$kicad_auto_image" kicad-cli pcb drc --format json --severity-all -o "reports/routing/$board-unrouted.json" "pcbs/$board.kicad_pcb"
