@@ -1,12 +1,12 @@
-# Generating Corney Island with Ergogen
+# Generating SplitZMK with Ergogen
 
 The design source is [`ergogen/config.yaml`](../ergogen/config.yaml). Generated KiCad files, outlines, and case files are checked in so the design can be inspected without installing the generator.
 
 ## Edit in the browser
 
-[![Edit on Ergogen](images/edit-on-ergogen.svg)](https://ergogen.xyz?github=ceoloide/corney-island)
+[![Edit on Ergogen](images/edit-on-ergogen.svg)](https://ergogen.xyz?github=zhsquared/SplitZMK)
 
-This link loads `ceoloide/corney-island` from GitHub into the Ergogen GUI. It opens the published repository version; local changes in your checkout are not included. The GUI’s repository loader supports `ergogen/config.yaml`, local footprint files, and footprint submodules.
+This link loads `zhsquared/SplitZMK` from GitHub into the Ergogen GUI. It opens the published repository version; local changes in your checkout are not included. The GUI’s repository loader supports `ergogen/config.yaml`, local footprint files, and footprint submodules.
 
 Use the editor to change the configuration and inspect generated geometry. Browser generation and the local routing/fabrication pipeline are separate steps.
 
@@ -22,7 +22,7 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 | `pcbs` | Footprints, pin assignments, and shared/wired/wireless board definitions |
 | `cases` | Extrusions and cutouts for the bottom tray |
 
-The shared `_corney_island_baseline` supplies the keyboard footprints and controller pin assignments. Both output boards reuse its outlines and footprints through YAML anchors; the wired board adds TRRS, OLED, reset, and RGB footprints, while wireless adds nice!view, power/reset switches, and a battery connector.
+The shared `_splitzmk_baseline` supplies the keyboard footprints and controller pin assignments. Both output boards reuse its outlines and footprints through YAML anchors; the wired board adds TRRS, OLED, reset, and RGB footprints, while wireless adds nice!view, power/reset switches, and a battery connector.
 
 The footprint library lives in the [`ceoloide` submodule](../.gitmodules). Two additional local footprint scripts are in [`ergogen/footprints/`](../ergogen/footprints/).
 
@@ -31,8 +31,8 @@ The footprint library lives in the [`ceoloide` submodule](../.gitmodules). Two a
 Use **Node.js 24 or newer**, npm, and Git. The build uses the Ergogen fork declared in [`package.json`](../package.json); `package-lock.json` records the resolved dependency versions.
 
 ```sh
-git clone --recurse-submodules https://github.com/ceoloide/corney-island.git
-cd corney-island
+git clone --recurse-submodules https://github.com/zhsquared/SplitZMK.git
+cd SplitZMK
 npm ci --ignore-scripts
 git submodule update --init --recursive
 ```
@@ -79,16 +79,16 @@ docker pull ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0
 To process one keyboard variant:
 
 ```sh
-./build.sh corney_island
+./build.sh splitzmk
 # Or:
-./build.sh corney_island_wireless
+./build.sh splitzmk_wireless
 ```
 
 The script regenerates the design, processes the shared plates, applies board rules, exports DSN files, runs Freerouting, imports the routes, and checks connectivity and KiCad DRC. KiBot creates previews and fabrication outputs. The routing image, timeout, and neckdown settings are documented in [DSN export and build integration](../kibot/DSN_EXPORT.md#build-integration).
 
 `build.sh` clears `outlines/`, `pcbs/`, `points/`, `source/`, and `cases/` before regeneration. It preserves existing custom `.kicad_dru` rules and files matching `pcbs/*_manually_routed*`; other manual edits in those output directories are not preserved.
 
-Generated source boards use names such as `corney_island.kicad_pcb`; imported routing results use `corney_island_autorouted.kicad_pcb`. Source-board Gerbers can be exported before routing. Autorouted fabrication exports require the post-route check to pass; diagnostic previews may exist even when it fails.
+Generated source boards use names such as `splitzmk.kicad_pcb`; imported routing results use `splitzmk_autorouted.kicad_pcb`. Source-board Gerbers can be exported before routing. Autorouted fabrication exports require the post-route check to pass; diagnostic previews may exist even when it fails.
 
 The batch continues after individual board failures and can exit with status zero while printing `Boards requiring attention`.
 

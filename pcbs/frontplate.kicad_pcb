@@ -11,9 +11,9 @@
   (paper "A3")
   (title_block
     (title "frontplate")
-    (date "2026-11-28")
-    (rev "0.4")
-    (company "ceoloide")
+    (date "2026-12-14")
+    (rev "0.1")
+    (company "zhsquared")
   )
 
   (layers

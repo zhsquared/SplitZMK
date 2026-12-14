@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        board: [corney_island, corney_island_wireless]
+        board: [splitzmk, splitzmk_wireless]
     name: Generate ${{ matrix.board }}
     steps:
       - name: Checkout
@@ -38,7 +38,7 @@ jobs:
           FREEROUTING_NECKDOWN: 'false'
           ERGOGEN_DOCKER_IMAGE: ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0
         run: ./build.sh "${{ matrix.board }}"
-      # Match exact board stems: corney_island* also matches the wireless board.
+      # Match exact board stems: splitzmk* also matches the wireless board.
       - name: Persist ${{ matrix.board }} and its unfiltered DRC reports
         if: always()
         uses: actions/upload-artifact@v7

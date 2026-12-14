@@ -1,10 +1,10 @@
 meta:
   engine: 4.1.0
-  name: corney-island
-  version: 0.4
-  ref: &kb_ref "Corney Island v0.4"
-  author: ceoloide
-  url: &kb_url https://github.com/ceoloide/corney-island
+  name: splitzmk
+  version: 0.1
+  ref: &kb_ref "SplitZMK v0.1"
+  author: zhsquared
+  url: &kb_url https://github.com/zhsquared/SplitZMK
   # footprint: &switch_footprint "ceoloide/switch_mx"
   footprint: &switch_footprint "ceoloide/switch_choc_v1_v2"
   switch:
@@ -714,7 +714,7 @@ pcbs:
           hole_size: screw_diameter
           hole_drill: screw_diameter
 
-  _corney_island_baseline:
+  _splitzmk_baseline:
     template: kicad8
     outlines: &basepcb_outlines
       main:
@@ -859,7 +859,7 @@ pcbs:
         adjust:
           shift: [0, -0.65 kp]
   
-  corney_island:
+  splitzmk:
     template: kicad8
 
     outlines:
@@ -943,7 +943,7 @@ pcbs:
         adjust:
           rotate: 180
 
-  corney_island_wireless:
+  splitzmk_wireless:
     template: kicad8
     
     outlines:
@@ -998,7 +998,7 @@ pcbs:
           shift: [0.5 ks + 7.25, 0.375 kp -45.25]
           rotate: 90
 cases:
-  corney_island_bottom_tray:
+  splitzmk_bottom_tray:
     - what: outline
       name: _bottom_case_walls
       extrude: bottom_plate_thickness + internal_distance_between_plates + top_plate_thickness

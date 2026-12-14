@@ -1,7 +1,7 @@
 #!/bin/sh
 # A failed board is reported and skipped; remaining boards still build.
 container_cmd=docker
-boards="${*:-corney_island_wireless corney_island}"
+boards="${*:-splitzmk_wireless splitzmk}"
 plates="backplate frontplate controller_overlay"
 # Development toolchain shared with CI; override to test a specific image.
 kicad_auto_image="${ERGOGEN_DOCKER_IMAGE:-ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0}"
@@ -104,7 +104,7 @@ build_board() {
 
     # A failed run must not reuse an earlier routing result.
     rm -f "pcbs/$board.ses" "pcbs/${board}_autorouted.kicad_pcb"
-    sed "s/(rules PCB corney_island/(rules PCB $board/" freerouting/freerouting.rules > "freerouting/$board.rules"
+    sed "s/(rules PCB splitzmk/(rules PCB $board/" freerouting/freerouting.rules > "freerouting/$board.rules"
     run_container "$freerouting_cli_image" java \
         -Dlog4j.configurationFile=freerouting/log4j2.xml -jar /opt/freerouting.jar \
         -de "pcbs/$board.dsn" -do "pcbs/$board.ses" -dr "./freerouting/$board.rules" \
