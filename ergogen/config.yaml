@@ -131,14 +131,22 @@ points:
       anchor:
         - ref: joystick
           shift: [0.5 ks, 0.76]
-    # The XIAO's center, under the ring column; it turns 180° so its USB end
-    # (10.55 mm from center) meets the board's bottom edge.
+    # The XIAO's center, under the ring column, on the back; its USB end (10.55 mm
+    # from center) meets the board's bottom edge.
     xiao:
       key.tags:
         - helper
       anchor:
         - ref: joystick
           shift: [-0.5 ks, -0.5 joystick_zone_height + 10.55]
+    # The 5-way switch's center, on the front above the XIAO, set so its pads clear
+    # the XIAO's NFC holes above and battery holes below.
+    five_way:
+      key.tags:
+        - helper
+      anchor:
+        - ref: xiao
+          shift: [0, 3.95]
 
     # Spacer screws sit on column edges in the lower half of a key, clear of the
     # hotswap sockets and diodes in its upper half.
@@ -469,15 +477,17 @@ pcbs:
           # its switch on both halves instead of following the mirror.
           resist: true
 
-      # The stick's filtered axes go to D0 and D1 (analog AIN0 and AIN1), and NFC2
-      # powers its pots so the firmware can switch them off. NFC1 is kept for a
-      # fifth matrix row.
+      # On the back, so the 5-way switch can take its place on the front. The
+      # stick's filtered axes go to D0 and D1 (analog AIN0 and AIN1), NFC2 powers
+      # its pots so the firmware can switch them off, and NFC1 is the 5-way's row.
       xiao: &xiao
         what: splitzmk/mcu_xiao_nrf52840
         where: xiao
         params:
+          side: B
           D0: JOY_X
           D1: JOY_Y
+          NFC1: R4
           NFC2: JOY_PWR
           D2: R0
           D3: R1
@@ -495,9 +505,8 @@ pcbs:
           xiao_3dmodel_filename: '"${SPLITZMK_3DMODELS}/seeed_xiao/XIAO-nRF52840 v15.step"'
           xiao_3dmodel_xyz_rotation: [-90, 0, -90]
           xiao_3dmodel_xyz_offset: [6.11, -1.805, 0.25]
-        adjust:
-          rotate: 180
 
+      # Just above the XIAO on the back, below the ring key's socket.
       battery_pads: &battery_pads
         what: splitzmk/battery_pads
         where: xiao
@@ -505,10 +514,7 @@ pcbs:
           BAT_P: BAT_P
           BAT_N: GND
         adjust:
-          shift: [-3, 2]
-          # The XIAO footprint isn't mirrored, so the pads keep their side of its
-          # battery holes on both halves.
-          resist: true
+          shift: [0, 14.45]
 
       # On the outer edge, in the lower half of the pinky column's bottom-row key,
       # clear of its socket; turned so the slider faces the edge.
@@ -605,14 +611,89 @@ pcbs:
           shift: [2, -1]
           rotate: 90
 
+      # Turned 45° so its directions line up with the board. Each contact closes
+      # to the common, which is row R4; the diodes below it lead in from the
+      # columns. resist keeps the turn and the diode row the same on both halves.
+      five_way: &five_way
+        what: splitzmk/five_way_skrh
+        where: five_way
+        params:
+          A: FW_A
+          B: FW_B
+          C: FW_C
+          D: FW_D
+          CENTER: FW_CENTER
+          COMMON: R4
+          switch_3dmodel_filename: '"${SPLITZMK_3DMODELS}/alps_skrhade010/SKRHADE010/SKRHAD.STEP"'
+        adjust:
+          rotate: 45
+          resist: true
+      five_way_diode_a: &five_way_diode_a
+        what: splitzmk/diode_sod123
+        where: five_way
+        params:
+          side: F
+          from: C1
+          to: FW_A
+          diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
+        adjust:
+          shift: [-5.6, -10]
+          rotate: 90
+          resist: true
+      five_way_diode_b: &five_way_diode_b
+        <<: *five_way_diode_a
+        params:
+          side: F
+          from: C2
+          to: FW_B
+          diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
+        adjust:
+          shift: [-2.8, -10]
+          rotate: 90
+          resist: true
+      five_way_diode_c: &five_way_diode_c
+        <<: *five_way_diode_a
+        params:
+          side: F
+          from: C3
+          to: FW_C
+          diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
+        adjust:
+          shift: [0, -10]
+          rotate: 90
+          resist: true
+      five_way_diode_d: &five_way_diode_d
+        <<: *five_way_diode_a
+        params:
+          side: F
+          from: C4
+          to: FW_D
+          diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
+        adjust:
+          shift: [2.8, -10]
+          rotate: 90
+          resist: true
+      five_way_diode_center: &five_way_diode_center
+        <<: *five_way_diode_a
+        params:
+          side: F
+          from: C5
+          to: FW_CENTER
+          diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
+        adjust:
+          shift: [5.6, -10]
+          rotate: 90
+          resist: true
+
+      # Below the stick on the back, where JLCPCB prints its order number.
       jlcpcb_order_number_text: &jlcpcb_order_number_text
         what: splitzmk/silk_text
-        where: xiao
+        where: stick
         params:
           text: JLCJLCJLCJLC
           side: B
         adjust:
-          shift: [0, 6]
+          shift: [0, -12.6]
 
   # The same parts on the mirrored points. Footprints keep their own orientation,
   # so the side-actuated power switch turns to face the right board's outer edge.
@@ -634,6 +715,12 @@ pcbs:
           shift: [-0.5 ks + 1.85, -6.5]
           rotate: 0
       jlcpcb_order_number_text: {<<: *jlcpcb_order_number_text, asym: clone}
+      five_way: {<<: *five_way, asym: clone}
+      five_way_diode_a: {<<: *five_way_diode_a, asym: clone}
+      five_way_diode_b: {<<: *five_way_diode_b, asym: clone}
+      five_way_diode_c: {<<: *five_way_diode_c, asym: clone}
+      five_way_diode_d: {<<: *five_way_diode_d, asym: clone}
+      five_way_diode_center: {<<: *five_way_diode_center, asym: clone}
       # Turned 180° so the pots face this board's index column too.
       joystick:
         <<: *joystick
