@@ -15,7 +15,7 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 | YAML section | What it defines |
 | --- | --- |
 | `meta` | Board name, revision, switch footprint, and active switch preset |
-| `presets` | MX, Choc v1, and Choc v2 dimensions and component offsets |
+| `presets` | MX switch dimensions and the component offsets that depend on the switch |
 | `units` | Shared dimensions, trace widths, mounting hardware, and case parameters |
 | `points` | Finger matrix, thumb cluster, and reference positions for other components |
 | `outlines` | PCB perimeter, switch cutouts, plates, mounting holes, and case profiles |
@@ -61,9 +61,9 @@ For extra debug outputs, use `npm run debug`. To regenerate when YAML or JavaScr
 
 ## Change the design
 
-The current source selects `presets.choc_v2` through `meta.switch` and the `ceoloide/switch_choc_v1_v2` footprint through `meta.footprint`. Choc v2 support is enabled and Choc v1 support disabled in both active switch-footprint blocks.
+The source selects `presets.mx` through `meta.switch` and the `ceoloide/switch_mx` footprint through `meta.footprint`, with hot-swap sockets on both faces of the reversible boards.
 
-Changing switch family requires coordinating the preset, footprint, footprint parameters, plate cutouts, and component clearances. Selecting MX also requires replacing Choc-specific parameters with parameters supported by the MX footprint.
+Changing switch family requires coordinating the preset, footprint, footprint parameters, plate cutouts, and component clearances.
 
 Spacing comes from `ks` and `kp`; column stagger and thumb positioning are defined in `points`. Case dimensions are in `units` and its construction is in `cases`. Changes to spacing, stagger, thumb positions, mounting holes, or outlines require rechecking crkbd v3 plate and case compatibility.
 
