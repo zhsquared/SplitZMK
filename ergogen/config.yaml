@@ -455,13 +455,12 @@ pcbs:
           rotate: switch_rotation
 
       diodes: &diodes
-        what: ceoloide/diode_tht_sod123
+        what: splitzmk/diode_sod123
         where:
           - [/key/, "-/^mirror_/"]
         params:
           from: "{{colrow}}"
           to: "{{row_net}}"
-          include_tht: false
           diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
           shift: [horizontal_diode_shift, vertical_diode_shift]
@@ -514,7 +513,7 @@ pcbs:
       # On the outer edge, in the lower half of the pinky column's bottom-row key,
       # clear of its socket; turned so the slider faces the edge.
       on_off_switch: &on_off_switch
-        what: ceoloide/power_switch_smd_side
+        what: splitzmk/power_switch_ssss811101
         where: matrix_pinky_bottom
         params:
           from: BAT_P
@@ -524,7 +523,7 @@ pcbs:
           # pins on the footprint's pads and the slider at the board edge.
           switch_3dmodel_filename: '"${SPLITZMK_3DMODELS}/alps_ssss811101/SSSS811101.STEP"'
           switch_3dmodel_xyz_rotation: [-90, 0, -90]
-          switch_3dmodel_xyz_offset: [0.265, 0, 0]
+          switch_3dmodel_xyz_offset: [0.25, 0, 0]
         adjust:
           shift: [-0.5 ks + 1.85, -6.5]
           rotate: 180
@@ -548,12 +547,11 @@ pcbs:
       # The diode and the axis filters (1 kΩ and 10 nF each) sit on the back,
       # between the stick's pins, inside its footprint on both halves.
       joystick_diode: &joystick_diode
-        what: ceoloide/diode_tht_sod123
+        what: splitzmk/diode_sod123
         where: stick
         params:
           from: JOY_SW
           to: R3
-          include_tht: false
           diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
           shift: [0, -3.5]
@@ -607,12 +605,11 @@ pcbs:
           rotate: 90
 
       jlcpcb_order_number_text: &jlcpcb_order_number_text
-        what: ceoloide/utility_text
+        what: splitzmk/silk_text
         where: xiao
         params:
           text: JLCJLCJLCJLC
           side: B
-          mirrored: true
         adjust:
           shift: [0, 6]
 

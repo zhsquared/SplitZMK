@@ -90,7 +90,7 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 ## Credits
 
 - [Corney Island](https://github.com/ceoloide/corney-island) by [ceoloide](https://github.com/ceoloide): the base design and build pipeline.
-- [ceoloide's Ergogen footprints](https://github.com/ceoloide/ergogen-footprints): the footprint library, included as a Git submodule.
+- [ceoloide's Ergogen footprints](https://github.com/ceoloide/ergogen-footprints), a Git submodule: the MX switch and mounting-hole footprints (MIT). Some of the library's other footprints are CC BY-NC-SA 4.0, so SplitZMK draws its own instead (`ergogen/footprints/splitzmk/`, MIT).
 - [Corne / crkbd](https://github.com/foostan/crkbd) by [foostan](https://github.com/foostan) and [Samoklava](https://github.com/soundmonster/samoklava) by [soundmonster](https://github.com/soundmonster): Corney Island's foundations.
 - [Ergogen](https://github.com/ergogen/ergogen) and [Freerouting](https://github.com/freerouting/freerouting).
 
