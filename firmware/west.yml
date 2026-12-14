@@ -2,10 +2,16 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
+    - name: fredforte
+      url-base: https://github.com/FredForte
   projects:
     - name: zmk
       remote: zmkfirmware
       revision: v0.3
       import: app/west.yml
+    # Only its analog-axis-hires stick driver is used, pinned to one commit.
+    - name: zmk-joystick
+      remote: fredforte
+      revision: 05210f03b99d170acaedd2b8f25f5ede6ad80475
   self:
     path: firmware
