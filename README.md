@@ -17,6 +17,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [Bill of materials](docs/bom.md): parts for the breadboard test and for both halves, with part numbers.
 - [Hardware test](docs/hardware-test.md): testing the XIAOs, a stick and the firmware on breadboards before ordering PCBs.
 - [Keymap tests](docs/keymap-tests.md): the keymap run with simulated key presses, in Docker.
+- [Renode tests](docs/renode.md): the left half's real firmware on a simulated nRF52840, with the key matrix, stick and battery modeled.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
@@ -69,6 +70,8 @@ ZMK v0.3 firmware for the XIAO nRF52840 Plus is in [`firmware/`](firmware/). ZMK
 The [Firmware workflow](.github/workflows/firmware.yml) builds it on every push that changes `firmware/`. The `firmware` artifact on the run's page holds one `.uf2` file per half, plus `settings_reset`. The `-logging` builds of each half also log over USB serial, for the [hardware test](docs/hardware-test.md).
 
 The [keymap tests](docs/keymap-tests.md) run the keymap with simulated key presses (home-row mods, layers, mouse keys, the 5-ways) and check the keys it sends: `firmware/tests/run.sh`. The Firmware workflow runs them too.
+
+The [Renode tests](docs/renode.md) run the left half's real firmware on a simulated nRF52840: they press keys through the matrix, move the stick, set the battery voltage and check what the firmware does: `firmware/sim/run.sh`.
 
 To flash a half:
 
