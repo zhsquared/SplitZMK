@@ -17,16 +17,9 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
 
-## Boards
+## Board
 
-Both boards are reversible, use a Pro Micro / nice!nano footprint, and take MX switches in hot-swap sockets.
-
-| | Wired | Wireless |
-| --- | --- | --- |
-| Board | `splitzmk` | `splitzmk_wireless` |
-| Connection between halves | TRRS | Bluetooth |
-| Display footprint | SSD1306 OLED | nice!view |
-| Additional hardware | Reset switch; per-key RGB and six underglow LEDs per half | Power and reset switches; JST-PH battery connector |
+The board, `splitzmk_wireless`, is reversible, uses a nice!nano footprint, and takes MX switches in hot-swap sockets. The halves connect over Bluetooth. Each half has a nice!view display footprint, power and reset switches, and a JST-PH battery connector.
 
 | Wireless, top | Wireless, bottom |
 | --- | --- |
@@ -40,15 +33,14 @@ Needs Node.js 24 or newer, npm, Git and Docker.
 git clone --recurse-submodules https://github.com/zhsquared/SplitZMK.git
 cd SplitZMK
 npm ci --ignore-scripts
-./build.sh splitzmk_wireless
+./build.sh
 ```
 
-`./build.sh` with no arguments builds both boards and the plates. The [generation guide](docs/ergogen.md) covers each step.
+`./build.sh` builds the board and the plates. The [generation guide](docs/ergogen.md) covers each step.
 
 ## Firmware
 
-- Wireless (ZMK): the [Corney Island wireless ZMK shield](https://github.com/ceoloide/corney-island-wireless-zmk-shield) matches the current pinout.
-- Wired (QMK): the pinout matches crkbd v3.
+The [Corney Island wireless ZMK shield](https://github.com/ceoloide/corney-island-wireless-zmk-shield) matches the current pinout.
 
 ## Credits
 

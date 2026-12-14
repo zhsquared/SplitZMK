@@ -19,10 +19,10 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 | `units` | Shared dimensions, trace widths, mounting hardware, and case parameters |
 | `points` | Finger matrix, thumb cluster, and reference positions for other components |
 | `outlines` | PCB perimeter, switch cutouts, plates, mounting holes, and case profiles |
-| `pcbs` | Footprints, pin assignments, and shared/wired/wireless board definitions |
+| `pcbs` | Footprints, pin assignments, and the board definitions |
 | `cases` | Extrusions and cutouts for the bottom tray |
 
-The shared `_splitzmk_baseline` supplies the keyboard footprints and controller pin assignments. Both output boards reuse its outlines and footprints through YAML anchors; the wired board adds TRRS, OLED, reset, and RGB footprints, while wireless adds nice!view, power/reset switches, and a battery connector.
+The shared `_splitzmk_baseline` supplies the keyboard footprints and controller pin assignments. The `splitzmk_wireless` board reuses its outlines and footprints through YAML anchors and adds the nice!view, power and reset switches, and a battery connector.
 
 The footprint library lives in the [`ceoloide` submodule](../.gitmodules). Two additional local footprint scripts are in [`ergogen/footprints/`](../ergogen/footprints/).
 
@@ -76,19 +76,11 @@ docker pull ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0
 ./build.sh
 ```
 
-To process one keyboard variant:
-
-```sh
-./build.sh splitzmk
-# Or:
-./build.sh splitzmk_wireless
-```
-
 The script regenerates the design, processes the shared plates, applies board rules, exports DSN files, runs Freerouting, imports the routes, and checks connectivity and KiCad DRC. KiBot creates previews and fabrication outputs. The routing image, timeout, and neckdown settings are documented in [DSN export and build integration](../kibot/DSN_EXPORT.md#build-integration).
 
 `build.sh` clears `outlines/`, `pcbs/`, `points/`, `source/`, and `cases/` before regeneration. It preserves existing custom `.kicad_dru` rules and files matching `pcbs/*_manually_routed*`; other manual edits in those output directories are not preserved.
 
-Generated source boards use names such as `splitzmk.kicad_pcb`; imported routing results use `splitzmk_autorouted.kicad_pcb`. Source-board Gerbers can be exported before routing. Autorouted fabrication exports require the post-route check to pass; diagnostic previews may exist even when it fails.
+The generated source board is `splitzmk_wireless.kicad_pcb`; the imported routing result is `splitzmk_wireless_autorouted.kicad_pcb`. Source-board Gerbers can be exported before routing. Autorouted fabrication exports require the post-route check to pass; diagnostic previews may exist even when it fails.
 
 The batch continues after individual board failures and can exit with status zero while printing `Boards requiring attention`.
 
