@@ -34,9 +34,9 @@ firmware/tests/run.sh             # every case
 firmware/tests/run.sh hrm-roll    # one case
 ```
 
-The script runs inside ZMK's build image, `zmkfirmware/zmk-build-arm:3.5` (0.66 GB download). ZMK and Zephyr go into a Docker volume, `splitzmk-west` (about 2 GB), on the first run; later runs reuse it and download again only when [`firmware/west.yml`](../firmware/west.yml) changes. Each case prints `PASS` or `FAILED`; a failure shows the difference from the snapshot.
+The script runs inside ZMK's build image, `zmkfirmware/zmk-build-arm:3.5` (0.66 GB download), through [`firmware/zmk.sh`](../firmware/zmk.sh). ZMK and Zephyr go into a Docker volume, `splitzmk-west` (about 2 GB), on the first run; later runs reuse it and download again only when [`firmware/west.yml`](../firmware/west.yml) changes. Each case prints `PASS` or `FAILED`; a failure shows the difference from the snapshot.
 
-The [Firmware workflow](../.github/workflows/firmware.yml) runs them on every push that changes `firmware/`. A failed run keeps the logs as the `keymap-test-logs` artifact.
+The [Firmware workflow](../.github/workflows/firmware.yml) runs them on every push that changes `firmware/`; a failure's diff is in the `keymap-tests` job's log.
 
 ## Read a failure
 

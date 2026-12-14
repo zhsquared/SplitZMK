@@ -1,0 +1,10 @@
+// Simulation build only. The log goes out the XIAO's UART, whose pins are also
+// matrix columns, so this build can't run on a real board.
+&uart0 {
+    status = "okay";
+};
+
+// Renode has no model of the XIAO's QSPI flash chip, which ZMK doesn't use.
+&qspi {
+    status = "disabled";
+};

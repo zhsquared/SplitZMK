@@ -1,0 +1,37 @@
+// A SplitZMK half for Renode: the XIAO nRF52840 Plus with the key matrix, the
+// stick's pots and the XIAO's battery divider, on the pins the firmware uses.
+using "platforms/cpus/nrf52840.repl"
+
+// The XIAO's UART runs in the nRF's legacy mode, without EasyDMA.
+uart0:
+    easyDMA: false
+
+// Renode's nRF USB device model, which its nRF52840 description leaves out.
+usbd: USB.NRF_USBD @ sysbus 0x40027000
+    -> nvic@39
+
+saadc: Analog.SplitZmkSaadc @ sysbus 0x40007000
+    -> nvic@7
+
+// Rows R0 to R4: D2 to D5 (P0.28, P0.29, P0.04, P0.05) and NFC1 (P0.09).
+// Columns C1 to C5: D6 to D10 (P1.11 to P1.15).
+matrix: Miscellaneous.SplitZmkKeyMatrix @ gpio0 28
+    rows: 5
+    columns: 5
+    0 -> gpio0@28
+    1 -> gpio0@29
+    2 -> gpio0@4
+    3 -> gpio0@5
+    4 -> gpio0@9
+
+gpio1:
+    11 -> matrix@0
+    12 -> matrix@1
+    13 -> matrix@2
+    14 -> matrix@3
+    15 -> matrix@4
+
+// JOY_PWR (P0.10) powers the pots; P0.14 low enables the battery divider.
+gpio0:
+    10 -> saadc@0
+    14 -> saadc@1
