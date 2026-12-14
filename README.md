@@ -18,6 +18,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [Hardware test](docs/hardware-test.md): testing the XIAOs, a stick and the firmware on breadboards before ordering PCBs.
 - [Keymap tests](docs/keymap-tests.md): the keymap run with simulated key presses, in Docker.
 - [Renode tests](docs/renode.md): the left half's real firmware on a simulated nRF52840, with the key matrix, stick and battery modeled.
+- [Bluetooth tests](docs/ble-tests.md): both halves and a test host on a simulated Bluetooth radio, with right-half keys and stick motion reaching the host.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
@@ -72,6 +73,8 @@ The [Firmware workflow](.github/workflows/firmware.yml) builds it on every push 
 The [keymap tests](docs/keymap-tests.md) run the keymap with simulated key presses (home-row mods, layers, mouse keys, the 5-ways) and check the keys it sends: `firmware/tests/run.sh`. The Firmware workflow runs them too.
 
 The [Renode tests](docs/renode.md) run the left half's real firmware on a simulated nRF52840: they press keys through the matrix, move the stick, set the battery voltage and check what the firmware does: `firmware/sim/run.sh`.
+
+The [Bluetooth tests](docs/ble-tests.md) run both halves and a test host on a simulated Bluetooth radio, paired and encrypted, and check that the right half's keys and stick motion reach the host through the left half: `firmware/tests/ble/run.sh`.
 
 To flash a half:
 

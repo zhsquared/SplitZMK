@@ -90,7 +90,7 @@ All the simulation's files are in [`firmware/sim/`](../firmware/sim/):
 - the GPIO LATCH register, which the nRF driver reads to learn which pin woke the matrix
 
 Not simulated:
-- the right half and the link between the halves (Renode has no model of the nRF's Bluetooth encryption hardware)
+- the right half and the link between the halves (Renode has no model of the nRF's Bluetooth encryption hardware); the [Bluetooth tests](ble-tests.md) cover the link
 - USB to a computer
 - power draw and sleep current
 - ADC timing, oversampling and noise
