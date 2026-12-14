@@ -1,0 +1,17 @@
+name: Firmware
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/firmware.yml'
+      - 'firmware/**'
+
+jobs:
+  build:
+    # The config folder must sit at the repository root: the reusable workflow
+    # creates it without parents, and west treats its parent as the workspace.
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
+    with:
+      build_matrix_path: firmware/build.yaml
+      config_path: firmware

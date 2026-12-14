@@ -15,6 +15,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [`ergogen/config.yaml`](ergogen/config.yaml): the design source (layout, outlines, footprints, nets, case).
 - [Generation guide](docs/ergogen.md): local setup, generating the boards, routing and fabrication exports.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
+- [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
 
 ## Boards
@@ -46,7 +47,26 @@ npm ci --ignore-scripts
 
 ## Firmware
 
-SplitZMK's own ZMK shield is still to come; it builds for ZMK's `xiao_ble` board (the XIAO nRF52840; `seeeduino_xiao_ble` in ZMK v0.3). The pins:
+ZMK v0.3 firmware for the XIAO nRF52840 (ZMK board `seeeduino_xiao_ble`) is in [`firmware/`](firmware/):
+
+- [`firmware/boards/shields/splitzmk/`](firmware/boards/shields/splitzmk/): the shield. It holds the key matrix, the left/right split, and battery reporting through the XIAO's divider.
+- [`firmware/splitzmk.keymap`](firmware/splitzmk.keymap): the keymap.
+- [`firmware/splitzmk.conf`](firmware/splitzmk.conf): settings (mouse buttons, sleep, battery levels).
+
+The [Firmware workflow](.github/workflows/firmware.yml) builds it on every push that changes `firmware/`. The `firmware` artifact on the run's page holds one `.uf2` file per half, plus `settings_reset`.
+
+To flash a half:
+
+1. Plug in the half's XIAO by USB-C.
+2. Double-press the XIAO's reset button. It shows up as a USB drive.
+3. Copy that half's `.uf2` file to the drive: `splitzmk_left-seeeduino_xiao_ble-zmk.uf2` or `splitzmk_right-seeeduino_xiao_ble-zmk.uf2`.
+
+The left half connects to the computer and to the right half; pair the computer with "SplitZMK". If the halves won't connect to each other, flash `settings_reset` to both halves, then their own firmware again.
+
+The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods and four layers (Base, Num, Sym, Mouse).
+
+- The SZR36's three thumb keys per half map, outer to inner, onto the pinky's fourth key, the index thumb key and the inner thumb key: Esc, Tab, Backspace on the left; Space, Delete, Enter on the right.
+- The Sym layer (hold Tab or Delete) adds Bluetooth profiles 0 to 3 on the right top row, and Bluetooth clear and USB/Bluetooth toggle on the right home row.
 
 | XIAO pin | Use |
 | --- | --- |
@@ -55,6 +75,7 @@ SplitZMK's own ZMK shield is still to come; it builds for ZMK's `xiao_ble` board
 | D0, D1 (analog AIN0, AIN1) | Kept for the joystick's axes |
 | NFC1, NFC2 (P0.09, P0.10, pads under the XIAO) | Kept for a fifth matrix row |
 | BAT+ (pad under the XIAO) | Battery through the power switch |
+| P0.31, P0.14 (inside the XIAO) | Battery voltage reading |
 
 ## Credits
 

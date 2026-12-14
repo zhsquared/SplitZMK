@@ -1,0 +1,11 @@
+file_format: "1"
+id: splitzmk
+name: SplitZMK
+type: shield
+url: https://github.com/zhsquared/SplitZMK
+requires: [seeed_xiao]
+features:
+  - keys
+siblings:
+  - splitzmk_left
+  - splitzmk_right

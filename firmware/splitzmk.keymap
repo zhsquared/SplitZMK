@@ -1,0 +1,81 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/pointing.h>
+
+// Ported from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods.
+// The SZR36's three thumb keys per half map, outer to inner, onto SplitZMK's
+// pinky fourth key, index thumb key and inner thumb key.
+//
+//  Q    W    F    P    B          J    L    U    Y    ;
+//  A    R    S    T    G          M    N    E    I    O
+//  Z    X    C    D    V          K    H    ,    .    /
+//  Esc            Tab  Bspc       Spc  Del            Enter
+
+#define BASE  0
+#define NUM   1
+#define SYM   2
+#define MOUSE 3
+
+#define HYPER LS(LC(LA(LGUI)))
+
+/ {
+    behaviors {
+        // QMK's mod-tap only holds past the tapping term, which ZMK calls
+        // tap-preferred; ZMK's &mt defaults to hold-preferred instead.
+        hm: home_row_mod {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base {
+            display-name = "Base";
+            bindings = <
+&kp Q              &kp W         &kp F        &kp P         &kp B             &kp J        &kp L         &kp U        &kp Y         &kp SEMI
+&hm HYPER A        &hm LCTRL R   &hm LALT S   &hm LSHFT T   &kp G             &kp M        &hm RSHFT N   &hm RALT E   &hm RCTRL I   &hm HYPER O
+&lt MOUSE Z        &kp X         &kp C        &hm LGUI D    &kp V             &kp K        &hm RGUI H    &kp COMMA    &kp DOT       &lt MOUSE SLASH
+&lt MOUSE ESC                                 &lt SYM TAB   &lt NUM BSPC      &lt NUM SPACE &lt SYM DEL                              &lt MOUSE RET
+            >;
+        };
+
+        num {
+            display-name = "Num";
+            bindings = <
+&kp GRAVE          &kp N1        &kp N2       &kp N3        &kp LBKT          &kp RBKT     &none         &kp UP       &none         &none
+&kp N0             &kp N4        &kp N5       &kp N6        &kp LPAR          &kp RPAR     &kp LEFT      &kp DOWN     &kp RIGHT     &kp SQT
+&kp EQUAL          &kp N7        &kp N8       &kp N9        &kp LBRC          &kp RBRC     &none         &trans       &trans        &kp BSLH
+&trans                                        &trans        &trans            &trans       &trans                                    &trans
+            >;
+        };
+
+        // The Bluetooth profile, clear and output keys are SplitZMK additions;
+        // the SZR36 is wired and left those spots empty.
+        sym {
+            display-name = "Sym";
+            bindings = <
+&kp TILDE          &kp EXCL      &kp AT       &kp HASH      &kp C_BRI_UP      &kp C_VOL_UP &bt BT_SEL 0  &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3
+&kp CAPS           &kp DLLR      &kp PRCNT    &kp CARET     &kp C_BRI_DN      &kp C_VOL_DN &bt BT_CLR    &out OUT_TOG &none         &kp DQT
+&kp PLUS           &kp AMPS      &kp STAR     &kp MINUS     &kp UNDER         &none        &none         &none        &none         &kp PIPE
+&trans                                        &trans        &trans            &trans       &trans                                    &trans
+            >;
+        };
+
+        mouse {
+            display-name = "Mouse";
+            bindings = <
+&none              &mkp MCLK     &mkp RCLK    &mkp LCLK     &mkp LCLK         &mkp LCLK    &mkp LCLK     &mkp RCLK    &mkp MCLK     &none
+&none              &none         &none        &none         &none             &none        &none         &none        &none         &none
+&none              &none         &none        &none         &none             &none        &none         &none        &none         &none
+&trans                                        &trans        &mkp MCLK         &mkp MCLK    &trans                                    &trans
+            >;
+        };
+    };
+};

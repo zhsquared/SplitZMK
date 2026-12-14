@@ -1,0 +1,5 @@
+config SHIELD_SPLITZMK_LEFT
+    def_bool $(shields_list_contains,splitzmk_left)
+
+config SHIELD_SPLITZMK_RIGHT
+    def_bool $(shields_list_contains,splitzmk_right)

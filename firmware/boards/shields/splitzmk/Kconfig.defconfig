@@ -1,0 +1,17 @@
+# The left half connects to the host and to the right half.
+if SHIELD_SPLITZMK_LEFT
+
+config ZMK_KEYBOARD_NAME
+    default "SplitZMK"
+
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
+
+endif
+
+if SHIELD_SPLITZMK_LEFT || SHIELD_SPLITZMK_RIGHT
+
+config ZMK_SPLIT
+    default y
+
+endif

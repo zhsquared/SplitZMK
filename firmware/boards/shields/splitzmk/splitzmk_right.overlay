@@ -1,0 +1,6 @@
+#include "splitzmk.dtsi"
+
+// The right half's columns follow the left half's five in the transform.
+&default_transform {
+    col-offset = <5>;
+};

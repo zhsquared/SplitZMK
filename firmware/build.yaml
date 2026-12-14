@@ -1,0 +1,10 @@
+# Build matrix for .github/workflows/firmware.yml. ZMK v0.3 names the XIAO
+# nRF52840 board `seeeduino_xiao_ble`.
+---
+include:
+  - board: seeeduino_xiao_ble
+    shield: splitzmk_left
+  - board: seeeduino_xiao_ble
+    shield: splitzmk_right
+  - board: seeeduino_xiao_ble
+    shield: settings_reset
