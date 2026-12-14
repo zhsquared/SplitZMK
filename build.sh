@@ -1,7 +1,7 @@
 #!/bin/sh
 # A failed board is reported and skipped; remaining boards still build.
 container_cmd=docker
-boards="${*:-corney_island_wireless corney_island}"
+boards="${*:-splitzmk_wireless splitzmk}"
 plates="backplate frontplate controller_overlay"
 # Development toolchain shared with CI; override to test a specific image.
 kicad_auto_image="${ERGOGEN_DOCKER_IMAGE:-ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0}"
@@ -104,7 +104,7 @@ build_board() {
 
     # A failed run must not reuse an earlier routing result.
     rm -f "pcbs/$board.ses" "pcbs/${board}_autorouted.kicad_pcb"
-    sed "s/(rules PCB corney_island/(rules PCB $board/" freerouting/freerouting.rules > "freerouting/$board.rules"
+    sed "s/(rules PCB splitzmk/(rules PCB $board/" freerouting/freerouting.rules > "freerouting/$board.rules"
     run_container "$freerouting_cli_image" java \
         -Dlog4j.configurationFile=freerouting/log4j2.xml -jar /opt/freerouting.jar \
         -de "pcbs/$board.dsn" -do "pcbs/$board.ses" -dr "./freerouting/$board.rules" \
@@ -114,7 +114,7 @@ build_board() {
         --router.job_timeout="${FREEROUTING_JOB_TIMEOUT:-00:20:00}" \
         --router.automatic_neckdown="$freerouting_automatic_neckdown" \
         --router.neck_width_um="$freerouting_neck_width_um" \
-        -dct 0 --profile.email=marco.massarelli@gmail.com
+        -dct 0
     run_container "$kicad_auto_image" kibot/import_ses.py -b "pcbs/$board.kicad_pcb" -s "pcbs/$board.ses" -o "pcbs/${board}_autorouted.kicad_pcb"
     cp "pcbs/$board.kicad_pro" "pcbs/${board}_autorouted.kicad_pro"
     cp "pcbs/$board.kicad_dru" "pcbs/${board}_autorouted.kicad_dru"

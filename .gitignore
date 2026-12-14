@@ -30,7 +30,7 @@ fp-info-cache
 *.pro
 logs
 
-# AI / LLM Reports
+# Routing and design-check reports
 reports
 
 # Netlist files (exported from Eeschema)

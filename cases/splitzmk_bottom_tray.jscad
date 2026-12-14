@@ -34,70 +34,70 @@ function _screws_extrude_1_outline_fn(){
 
 
 
-                function corney_island_bottom_tray_case_fn() {
+                function splitzmk_bottom_tray_case_fn() {
                     
 
-                // creating part 0 of case corney_island_bottom_tray
-                let corney_island_bottom_tray__part_0 = _bottom_case_walls_extrude_6_6_outline_fn();
+                // creating part 0 of case splitzmk_bottom_tray
+                let splitzmk_bottom_tray__part_0 = _bottom_case_walls_extrude_6_6_outline_fn();
 
                 // make sure that rotations are relative
-                let corney_island_bottom_tray__part_0_bounds = corney_island_bottom_tray__part_0.getBounds();
-                let corney_island_bottom_tray__part_0_x = corney_island_bottom_tray__part_0_bounds[0].x + (corney_island_bottom_tray__part_0_bounds[1].x - corney_island_bottom_tray__part_0_bounds[0].x) / 2
-                let corney_island_bottom_tray__part_0_y = corney_island_bottom_tray__part_0_bounds[0].y + (corney_island_bottom_tray__part_0_bounds[1].y - corney_island_bottom_tray__part_0_bounds[0].y) / 2
-                corney_island_bottom_tray__part_0 = translate([-corney_island_bottom_tray__part_0_x, -corney_island_bottom_tray__part_0_y, 0], corney_island_bottom_tray__part_0);
-                corney_island_bottom_tray__part_0 = rotate([0,0,0], corney_island_bottom_tray__part_0);
-                corney_island_bottom_tray__part_0 = translate([corney_island_bottom_tray__part_0_x, corney_island_bottom_tray__part_0_y, 0], corney_island_bottom_tray__part_0);
+                let splitzmk_bottom_tray__part_0_bounds = splitzmk_bottom_tray__part_0.getBounds();
+                let splitzmk_bottom_tray__part_0_x = splitzmk_bottom_tray__part_0_bounds[0].x + (splitzmk_bottom_tray__part_0_bounds[1].x - splitzmk_bottom_tray__part_0_bounds[0].x) / 2
+                let splitzmk_bottom_tray__part_0_y = splitzmk_bottom_tray__part_0_bounds[0].y + (splitzmk_bottom_tray__part_0_bounds[1].y - splitzmk_bottom_tray__part_0_bounds[0].y) / 2
+                splitzmk_bottom_tray__part_0 = translate([-splitzmk_bottom_tray__part_0_x, -splitzmk_bottom_tray__part_0_y, 0], splitzmk_bottom_tray__part_0);
+                splitzmk_bottom_tray__part_0 = rotate([0,0,0], splitzmk_bottom_tray__part_0);
+                splitzmk_bottom_tray__part_0 = translate([splitzmk_bottom_tray__part_0_x, splitzmk_bottom_tray__part_0_y, 0], splitzmk_bottom_tray__part_0);
 
-                corney_island_bottom_tray__part_0 = translate([-75,0,0], corney_island_bottom_tray__part_0);
-                let result = corney_island_bottom_tray__part_0;
+                splitzmk_bottom_tray__part_0 = translate([-75,0,0], splitzmk_bottom_tray__part_0);
+                let result = splitzmk_bottom_tray__part_0;
                 
             
 
-                // creating part 1 of case corney_island_bottom_tray
-                let corney_island_bottom_tray__part_1 = _mcu_wall_cutout_extrude_2_2_outline_fn();
+                // creating part 1 of case splitzmk_bottom_tray
+                let splitzmk_bottom_tray__part_1 = _mcu_wall_cutout_extrude_2_2_outline_fn();
 
                 // make sure that rotations are relative
-                let corney_island_bottom_tray__part_1_bounds = corney_island_bottom_tray__part_1.getBounds();
-                let corney_island_bottom_tray__part_1_x = corney_island_bottom_tray__part_1_bounds[0].x + (corney_island_bottom_tray__part_1_bounds[1].x - corney_island_bottom_tray__part_1_bounds[0].x) / 2
-                let corney_island_bottom_tray__part_1_y = corney_island_bottom_tray__part_1_bounds[0].y + (corney_island_bottom_tray__part_1_bounds[1].y - corney_island_bottom_tray__part_1_bounds[0].y) / 2
-                corney_island_bottom_tray__part_1 = translate([-corney_island_bottom_tray__part_1_x, -corney_island_bottom_tray__part_1_y, 0], corney_island_bottom_tray__part_1);
-                corney_island_bottom_tray__part_1 = rotate([0,0,0], corney_island_bottom_tray__part_1);
-                corney_island_bottom_tray__part_1 = translate([corney_island_bottom_tray__part_1_x, corney_island_bottom_tray__part_1_y, 0], corney_island_bottom_tray__part_1);
+                let splitzmk_bottom_tray__part_1_bounds = splitzmk_bottom_tray__part_1.getBounds();
+                let splitzmk_bottom_tray__part_1_x = splitzmk_bottom_tray__part_1_bounds[0].x + (splitzmk_bottom_tray__part_1_bounds[1].x - splitzmk_bottom_tray__part_1_bounds[0].x) / 2
+                let splitzmk_bottom_tray__part_1_y = splitzmk_bottom_tray__part_1_bounds[0].y + (splitzmk_bottom_tray__part_1_bounds[1].y - splitzmk_bottom_tray__part_1_bounds[0].y) / 2
+                splitzmk_bottom_tray__part_1 = translate([-splitzmk_bottom_tray__part_1_x, -splitzmk_bottom_tray__part_1_y, 0], splitzmk_bottom_tray__part_1);
+                splitzmk_bottom_tray__part_1 = rotate([0,0,0], splitzmk_bottom_tray__part_1);
+                splitzmk_bottom_tray__part_1 = translate([splitzmk_bottom_tray__part_1_x, splitzmk_bottom_tray__part_1_y, 0], splitzmk_bottom_tray__part_1);
 
-                corney_island_bottom_tray__part_1 = translate([-75,0,1], corney_island_bottom_tray__part_1);
-                result = result.subtract(corney_island_bottom_tray__part_1);
+                splitzmk_bottom_tray__part_1 = translate([-75,0,1], splitzmk_bottom_tray__part_1);
+                result = result.subtract(splitzmk_bottom_tray__part_1);
                 
             
 
-                // creating part 2 of case corney_island_bottom_tray
-                let corney_island_bottom_tray__part_2 = _bottom_case_outer_outline_extrude_1_outline_fn();
+                // creating part 2 of case splitzmk_bottom_tray
+                let splitzmk_bottom_tray__part_2 = _bottom_case_outer_outline_extrude_1_outline_fn();
 
                 // make sure that rotations are relative
-                let corney_island_bottom_tray__part_2_bounds = corney_island_bottom_tray__part_2.getBounds();
-                let corney_island_bottom_tray__part_2_x = corney_island_bottom_tray__part_2_bounds[0].x + (corney_island_bottom_tray__part_2_bounds[1].x - corney_island_bottom_tray__part_2_bounds[0].x) / 2
-                let corney_island_bottom_tray__part_2_y = corney_island_bottom_tray__part_2_bounds[0].y + (corney_island_bottom_tray__part_2_bounds[1].y - corney_island_bottom_tray__part_2_bounds[0].y) / 2
-                corney_island_bottom_tray__part_2 = translate([-corney_island_bottom_tray__part_2_x, -corney_island_bottom_tray__part_2_y, 0], corney_island_bottom_tray__part_2);
-                corney_island_bottom_tray__part_2 = rotate([0,0,0], corney_island_bottom_tray__part_2);
-                corney_island_bottom_tray__part_2 = translate([corney_island_bottom_tray__part_2_x, corney_island_bottom_tray__part_2_y, 0], corney_island_bottom_tray__part_2);
+                let splitzmk_bottom_tray__part_2_bounds = splitzmk_bottom_tray__part_2.getBounds();
+                let splitzmk_bottom_tray__part_2_x = splitzmk_bottom_tray__part_2_bounds[0].x + (splitzmk_bottom_tray__part_2_bounds[1].x - splitzmk_bottom_tray__part_2_bounds[0].x) / 2
+                let splitzmk_bottom_tray__part_2_y = splitzmk_bottom_tray__part_2_bounds[0].y + (splitzmk_bottom_tray__part_2_bounds[1].y - splitzmk_bottom_tray__part_2_bounds[0].y) / 2
+                splitzmk_bottom_tray__part_2 = translate([-splitzmk_bottom_tray__part_2_x, -splitzmk_bottom_tray__part_2_y, 0], splitzmk_bottom_tray__part_2);
+                splitzmk_bottom_tray__part_2 = rotate([0,0,0], splitzmk_bottom_tray__part_2);
+                splitzmk_bottom_tray__part_2 = translate([splitzmk_bottom_tray__part_2_x, splitzmk_bottom_tray__part_2_y, 0], splitzmk_bottom_tray__part_2);
 
-                corney_island_bottom_tray__part_2 = translate([-75,0,0], corney_island_bottom_tray__part_2);
-                result = result.union(corney_island_bottom_tray__part_2);
+                splitzmk_bottom_tray__part_2 = translate([-75,0,0], splitzmk_bottom_tray__part_2);
+                result = result.union(splitzmk_bottom_tray__part_2);
                 
             
 
-                // creating part 3 of case corney_island_bottom_tray
-                let corney_island_bottom_tray__part_3 = _screws_extrude_1_outline_fn();
+                // creating part 3 of case splitzmk_bottom_tray
+                let splitzmk_bottom_tray__part_3 = _screws_extrude_1_outline_fn();
 
                 // make sure that rotations are relative
-                let corney_island_bottom_tray__part_3_bounds = corney_island_bottom_tray__part_3.getBounds();
-                let corney_island_bottom_tray__part_3_x = corney_island_bottom_tray__part_3_bounds[0].x + (corney_island_bottom_tray__part_3_bounds[1].x - corney_island_bottom_tray__part_3_bounds[0].x) / 2
-                let corney_island_bottom_tray__part_3_y = corney_island_bottom_tray__part_3_bounds[0].y + (corney_island_bottom_tray__part_3_bounds[1].y - corney_island_bottom_tray__part_3_bounds[0].y) / 2
-                corney_island_bottom_tray__part_3 = translate([-corney_island_bottom_tray__part_3_x, -corney_island_bottom_tray__part_3_y, 0], corney_island_bottom_tray__part_3);
-                corney_island_bottom_tray__part_3 = rotate([0,0,0], corney_island_bottom_tray__part_3);
-                corney_island_bottom_tray__part_3 = translate([corney_island_bottom_tray__part_3_x, corney_island_bottom_tray__part_3_y, 0], corney_island_bottom_tray__part_3);
+                let splitzmk_bottom_tray__part_3_bounds = splitzmk_bottom_tray__part_3.getBounds();
+                let splitzmk_bottom_tray__part_3_x = splitzmk_bottom_tray__part_3_bounds[0].x + (splitzmk_bottom_tray__part_3_bounds[1].x - splitzmk_bottom_tray__part_3_bounds[0].x) / 2
+                let splitzmk_bottom_tray__part_3_y = splitzmk_bottom_tray__part_3_bounds[0].y + (splitzmk_bottom_tray__part_3_bounds[1].y - splitzmk_bottom_tray__part_3_bounds[0].y) / 2
+                splitzmk_bottom_tray__part_3 = translate([-splitzmk_bottom_tray__part_3_x, -splitzmk_bottom_tray__part_3_y, 0], splitzmk_bottom_tray__part_3);
+                splitzmk_bottom_tray__part_3 = rotate([0,0,0], splitzmk_bottom_tray__part_3);
+                splitzmk_bottom_tray__part_3 = translate([splitzmk_bottom_tray__part_3_x, splitzmk_bottom_tray__part_3_y, 0], splitzmk_bottom_tray__part_3);
 
-                corney_island_bottom_tray__part_3 = translate([-75,0,0], corney_island_bottom_tray__part_3);
-                result = result.subtract(corney_island_bottom_tray__part_3);
+                splitzmk_bottom_tray__part_3 = translate([-75,0,0], splitzmk_bottom_tray__part_3);
+                result = result.subtract(splitzmk_bottom_tray__part_3);
                 
             
                     return result;
@@ -106,7 +106,7 @@ function _screws_extrude_1_outline_fn(){
             
         
             function main() {
-                return corney_island_bottom_tray_case_fn();
+                return splitzmk_bottom_tray_case_fn();
             }
 
         
