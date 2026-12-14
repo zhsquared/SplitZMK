@@ -1,0 +1,85 @@
+// Copyright (c) 2026 zhsquared
+//
+// SPDX-License-Identifier: MIT
+//
+// To view a copy of this license, visit https://opensource.org/license/mit/
+//
+// Description:
+//  Seeed Studio XIAO nRF52840 soldered flat on the front of the board by its
+//  castellated edge pads, with USB-C toward the footprint's top (negative y).
+//  Pad positions follow Seeed's published XIAO nRF52840 SMD footprint and back
+//  pinout: origin at the center of the pin grid, D0 at the top left.
+//
+//  The battery and NFC pads sit on the module's underside, so they get plated
+//  holes and are soldered from the back of the board. The underside also has
+//  exposed debug pads; vias under the module are safe only because the boards
+//  tent vias (KiBot `tent_vias`).
+//
+// Params:
+//  D0 to D10, VUSB, GND, V3V3: nets of the edge pads. D0 to D5 are the
+//    analog-capable pins (AIN0, AIN1, AIN4, AIN5, AIN2, AIN3).
+//  BAT_P, BAT_N: nets of the battery pads on the underside.
+//  NFC1, NFC2: nets of the NFC pads (P0.09 and P0.10) on the underside.
+
+module.exports = {
+  params: {
+    designator: 'MCU',
+    D0: { type: 'net', value: 'D0' },
+    D1: { type: 'net', value: 'D1' },
+    D2: { type: 'net', value: 'D2' },
+    D3: { type: 'net', value: 'D3' },
+    D4: { type: 'net', value: 'D4' },
+    D5: { type: 'net', value: 'D5' },
+    D6: { type: 'net', value: 'D6' },
+    D7: { type: 'net', value: 'D7' },
+    D8: { type: 'net', value: 'D8' },
+    D9: { type: 'net', value: 'D9' },
+    D10: { type: 'net', value: 'D10' },
+    V3V3: { type: 'net', value: '3V3' },
+    GND: { type: 'net', value: 'GND' },
+    VUSB: { type: 'net', value: 'VUSB' },
+    BAT_P: { type: 'net', value: 'BAT_P' },
+    BAT_N: { type: 'net', value: 'GND' },
+    NFC1: { type: 'net', value: 'NFC1' },
+    NFC2: { type: 'net', value: 'NFC2' },
+  },
+  body: p => {
+    const left_x = -8.065
+    const right_x = 8.1
+    // Edge pads from the USB end down: D0 to D6 on the left; VUSB, GND, 3V3
+    // and D10 to D7 on the right.
+    const left = [['1', 'D0'], ['2', 'D1'], ['3', 'D2'], ['4', 'D3'], ['5', 'D4'], ['6', 'D5'], ['7', 'D6']]
+    const right = [['14', 'VUSB'], ['13', 'GND'], ['12', 'V3V3'], ['11', 'D10'], ['10', 'D9'], ['9', 'D8'], ['8', 'D7']]
+
+    let pads = ''
+    const add_column = (column, x) => {
+      column.forEach(([number, name], i) => {
+        pads += `
+    (pad "${number}" smd roundrect (at ${x} ${-7.62 + 2.54 * i} ${p.r}) (size 2.75 2) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) ${p[name].str})`
+      })
+    }
+    add_column(left, left_x)
+    add_column(right, right_x)
+
+    // Plated holes under the module's battery and NFC pads, 1.905 mm apart.
+    const hole = (number, x, y, net) => `
+    (pad "${number}" thru_hole circle (at ${x} ${y} ${p.r}) (size 1.3 1.3) (drill 0.8) (layers "*.Cu" "*.Mask") ${net.str})`
+    pads += hole('15', -4.455, -2.2185, p.BAT_N)
+    pads += hole('16', -4.455, -0.3135, p.BAT_P)
+    pads += hole('17', 3.8, 9.237, p.NFC1)
+    pads += hole('18', 5.705, 9.237, p.NFC2)
+
+    return `
+  (footprint "splitzmk:mcu_xiao_nrf52840"
+    (layer "F.Cu")
+    ${p.at}
+    (property "Reference" "${p.ref}" (at 0 5 ${p.r}) (layer "F.SilkS") ${p.ref_hide} (effects (font (size 1 1) (thickness 0.15))))
+    (property "Value" "XIAO nRF52840" (at 0 12 ${p.r}) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+    (attr smd)
+    (fp_rect (start -8.9 -10.55) (end 8.9 10.4) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
+    (fp_rect (start -9.7 -11) (end 9.7 10.85) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+    (fp_text user "USB" (at 0 -8.9 ${p.r}) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))${pads}
+  )
+`
+  }
+}

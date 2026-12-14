@@ -23,7 +23,7 @@ Each half has 18 keys in 5 staggered columns. The pinky, index and inner columns
 
 SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergogen mirrors the left half to make the right. The halves connect over Bluetooth, and each takes MX switches in hot-swap sockets.
 
-Each board is single-sided. The switches, nice!nano and nice!view sit on top; the hot-swap sockets, diodes, power and reset switches, and JST-PH battery connector sit on the bottom.
+Each board is single-sided. The switches and a Seeed XIAO nRF52840 sit on top: the XIAO is soldered flat by its edge pads in the joystick spot, under the ring column, with its USB-C port on the board's bottom edge. The hot-swap sockets, diodes and power switch sit on the bottom, with two pads for the battery leads.
 
 The plates and bottom tray are generated for the left hand; flip them, or mirror the tray in the slicer, for the right.
 
@@ -46,7 +46,15 @@ npm ci --ignore-scripts
 
 ## Firmware
 
-SplitZMK's own ZMK shield is still to come. The rows and columns stay on the controller pins of the [Corney Island wireless ZMK shield](https://github.com/ceoloide/corney-island-wireless-zmk-shield), with the outer column's pin (P21) now free, but the key layout differs.
+SplitZMK's own ZMK shield is still to come; it builds for ZMK's `xiao_ble` board (the XIAO nRF52840; `seeeduino_xiao_ble` in ZMK v0.3). The pins:
+
+| XIAO pin | Use |
+| --- | --- |
+| D2 to D5 | Rows R0 to R3 |
+| D6 to D10 | Columns C1 to C5 |
+| D0, D1 (analog AIN0, AIN1) | Kept for the joystick's axes |
+| NFC1, NFC2 (P0.09, P0.10, pads under the XIAO) | Kept for a fifth matrix row |
+| BAT+ (pad under the XIAO) | Battery through the power switch |
 
 ## Credits
 

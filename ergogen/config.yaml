@@ -123,6 +123,14 @@ points:
       anchor:
         - ref: matrix_middle_bottom
           shift: [-0.5 ks, -0.5 kp - 0.5 joystick_zone_height]
+    # The XIAO's center, under the ring column; it turns 180° so its USB end
+    # (10.55 mm from center) meets the board's bottom edge.
+    xiao:
+      key.tags:
+        - helper
+      anchor:
+        - ref: joystick
+          shift: [-0.5 ks, -0.5 joystick_zone_height + 10.55]
 
     # Spacer screws sit on column edges in the lower half of a key, clear of the
     # hotswap sockets and diodes in its upper half.
@@ -139,7 +147,7 @@ points:
         - screw
       anchor:
         - ref: matrix_pinky_bottom
-          shift: [0.5 ks, -5]
+          shift: [0.5 ks, -4]
     screw_pcb_middle_index:
       key.tags:
         - helper
@@ -154,34 +162,13 @@ points:
       anchor:
         - ref: matrix_inner_top
           shift: [-0.5 ks -0.032, -0.5 kp +1.139]
-    screw_pcb_joystick_left:
+    screw_pcb_index_inner_lower:
       key.tags:
         - helper
         - screw
       anchor:
-        - ref: joystick
-          shift: [-0.5 joystick_zone_width + 3.5, -0.5 joystick_zone_height + 3.5]
-    screw_pcb_joystick_right:
-      key.tags:
-        - helper
-        - screw
-      anchor:
-        - ref: joystick
-          shift: [0.5 joystick_zone_width - 3.5, -0.5 joystick_zone_height + 3.5]
-    screw_mcu_cover_left:
-      key.tags:
-        - helper
-        - screw
-      anchor:
-        - ref: matrix_inner_bottom
-          shift: [0.67 ks + 0.032, -0.15 kp -0.001]
-    screw_mcu_cover_right:
-      key.tags:
-        - helper
-        - screw
-      anchor:
-        - ref: matrix_inner_bottom
-          shift: [1.45 ks - 0.356, -0.6 ks +0.03]
+        - ref: matrix_inner_lower
+          shift: [-0.5 ks, -4]
 
 outlines:
   _debug_points:
@@ -248,8 +235,8 @@ outlines:
       size: [kcow, kcoh]
 
   # Board shape: the key areas, bound to their neighbors so staggered columns join,
-  # plus the joystick spot and the controller area. Each part has a `_right` twin
-  # with `asym: clone`, which places it on the mirrored points.
+  # plus the joystick spot, which holds the XIAO and the stick. Each part has a
+  # `_right` twin with `asym: clone`, which places it on the mirrored points.
   _keys:
     - &keys_part
       what: rectangle
@@ -269,17 +256,13 @@ outlines:
         shift: [0, 0.5]
   _joystick_zone_right:
     - {<<: *joystick_zone_part, asym: clone}
-  _mcu_area:
-    # From the inner column's edge past the power switch, and from the controller's
-    # top down past the battery connector and the cover screws.
-    - &mcu_area_part
-      what: rectangle
-      where: matrix_inner_top
-      size: [20.6, 58.6]
+  _xiao_cutout:
+    # The frontplate opens over the XIAO and past its USB end.
+    - what: rectangle
+      where: xiao
+      size: [20, 24]
       adjust:
-        shift: [19.55, -22.7]
-  _mcu_area_right:
-    - {<<: *mcu_area_part, asym: clone}
+        shift: [0, -1.5]
 
   _matrix_outline:
     - what: outline
@@ -294,13 +277,9 @@ outlines:
   _backplate_outline:
     - what: outline
       name: _matrix_outline
-    - what: outline
-      name: _mcu_area
   _backplate_outline_right:
     - what: outline
       name: _matrix_outline_right
-    - what: outline
-      name: _mcu_area_right
 
   _screws:
     - what: circle
@@ -317,11 +296,6 @@ outlines:
       where:
         - [/screw_pcb/, "-/^mirror_/"]
       radius: spacer_radius
-  _controller_overlay_screws:
-    - what: circle
-      where:
-        - [/screw_mcu/, "-/^mirror_/"]
-      radius: screw_radius
   _bottom_case_superlight_inner_outline:
     - what: outline
       name: _backplate_outline
@@ -346,12 +320,13 @@ outlines:
     - what: outline
       name: _bottom_case_inner_outline
       operation: subtract
-  _mcu_wall_cutout:
+  _usb_wall_cutout:
+    # A gap in the tray wall at the XIAO's USB end, wide enough for a USB-C plug.
     - what: rectangle
-      where: matrix_inner_top
-      size: [8,40 + pcb_to_case_wall_tolerance * 2 + case_wall_thickness * 2]
+      where: xiao
+      size: [13, 2 * (case_wall_thickness + pcb_to_case_wall_tolerance) + 2]
       adjust:
-        shift: [19.704 - 1.25 + pcb_to_case_wall_tolerance / 2 + case_wall_thickness, 0]
+        shift: [0, -10.55]
   backplate:
     - what: outline
       name: _backplate_outline
@@ -373,9 +348,6 @@ outlines:
     - what: outline
       name: _spacers
       operation: subtract
-    - what: outline
-      name: _controller_overlay_screws
-      operation: subtract
   _frontplate_outline:
     - what: outline
       name: _matrix_outline
@@ -383,21 +355,14 @@ outlines:
     - what: outline
       name: _switch_cutouts
       operation: subtract
+    - what: outline
+      name: _xiao_cutout
+      operation: subtract
   frontplate:
     - what: outline
       name: _frontplate_outline
     - what: outline
       name: _screws
-      operation: subtract
-  _controller_overlay_outline:
-    - what: outline
-      name: _mcu_area
-      fillet: fillet_radius
-  controller_overlay:
-    - what: outline
-      name: _controller_overlay_outline
-    - what: outline
-      name: _controller_overlay_screws
       operation: subtract
   preview:
     - what: outline
@@ -407,9 +372,6 @@ outlines:
       operation: stack
     - what: outline
       name: frontplate
-      operation: stack
-    - what: outline
-      name: controller_overlay
       operation: stack
     - what: outline
       name: _keycap_outlines
@@ -453,35 +415,14 @@ pcbs:
           hole_size: screw_diameter
           hole_drill: screw_diameter
 
-  controller_overlay:
-    template: kicad8
-    outlines:
-      main:
-        outline: controller_overlay
-    footprints:
-      m2_screws:
-        what: ceoloide/mounting_hole_npth
-        where:
-          - [/screw_mcu/, "-/^mirror_/"]
-        params:
-          hole_size: screw_diameter
-          hole_drill: screw_diameter
-
-  # Single-sided boards: switches, controller and display on the top face; hotswap
-  # sockets and SMD parts on the bottom, so JLCPCB assembles one side.
+  # Single-sided boards: switches and the XIAO on the top face; hotswap sockets and
+  # SMD parts on the bottom, so JLCPCB assembles one side.
   splitzmk_left:
     template: kicad8
     outlines:
       main:
         outline: _pcb_outline
     footprints:
-      m2_screws: &m2_screws
-        what: ceoloide/mounting_hole_npth
-        where:
-          - [/screw_mcu/, "-/^mirror_/"]
-        params:
-          hole_size: screw_diameter
-          hole_drill: screw_diameter
       m2_spacers: &m2_spacers
         what: ceoloide/mounting_hole_npth
         where:
@@ -517,78 +458,60 @@ pcbs:
           # its switch on both halves instead of following the mirror.
           resist: true
 
-      mcu: &mcu
-        what: ceoloide/mcu_nice_nano
-        where: matrix_inner_top
+      # Rows and columns stay off D0 and D1 (analog AIN0 and AIN1), which are kept
+      # for the joystick's axes; NFC1 and NFC2 are kept for a fifth matrix row.
+      xiao: &xiao
+        what: splitzmk/mcu_xiao_nrf52840
+        where: xiao
         params:
-          P20: C1
-          P19: C2
-          P18: C3
-          P15: C4
-          P14: C5
-          P2: SDA
-          P3: SCL
-          P4: CS
-          P5: R0
-          P6: R1
-          P7: R2
-          P8: R3
-          show_silk_labels: true
-          show_via_labels: true
-          show_instructions: false
+          D2: R0
+          D3: R1
+          D4: R2
+          D5: R3
+          D6: C1
+          D7: C2
+          D8: C3
+          D9: C4
+          D10: C5
+          BAT_P: RAW
+          BAT_N: GND
         adjust:
-          shift: [19.704, 0.375 kp -18.37]
+          rotate: 180
 
-      jlcpcb_order_number_text: &jlcpcb_order_number_text
-        what: ceoloide/utility_text
-        where: matrix_ring_bottom
+      battery_pads: &battery_pads
+        what: splitzmk/battery_pads
+        where: xiao
         params:
-          text: JLCJLCJLCJLC
+          BAT_P: BAT_P
+          BAT_N: GND
         adjust:
-          shift: [0, -0.65 kp]
+          shift: [-3, 2]
+          # The XIAO footprint isn't mirrored, so the pads keep their side of its
+          # battery holes on both halves.
+          resist: true
 
-      nice_view: &nice_view
-        what: ceoloide/display_nice_view
-        where: matrix_inner_top
-        params:
-          MOSI: SDA
-          SCK: SCL
-          include_labels: false
-        adjust:
-          shift: [0.5 ks + 10.147, 0.375 kp -20.75]
-
+      # On the outer edge, in the lower half of the pinky column's bottom-row key,
+      # clear of its socket; turned so the slider faces the edge.
       on_off_switch: &on_off_switch
         what: ceoloide/power_switch_smd_side
-        where: matrix_inner_top
+        where: matrix_pinky_bottom
         params:
           from: BAT_P
           to: RAW
           side: B
         adjust:
-          shift: [1.5 ks -0.5, 0.375 kp -46.50]
+          shift: [-0.5 ks + 1.85, -6.5]
+          rotate: 180
 
-      reset_switch: &reset_switch
-        what: ceoloide/reset_switch_smd_side
-        where: matrix_inner_top
+      jlcpcb_order_number_text: &jlcpcb_order_number_text
+        what: ceoloide/utility_text
+        where: xiao
         params:
-          from: GND
-          to: RST
+          text: JLCJLCJLCJLC
           side: B
-          include_bosses: true
+          mirrored: true
         adjust:
-          shift: [19.704, 0.24 kp - 0.1]
-
-      battery_connector: &battery_connector
-        what: ceoloide/battery_connector_jst_ph_2
-        where: matrix_inner_top
-        params:
-          BAT_P: BAT_P
-          BAT_N: GND
-          side: B
-          include_courtyard: false
-        adjust:
-          shift: [0.5 ks + 7.25, 0.375 kp -45.25]
-          rotate: 90
+          shift: [0, 6]
 
   # The same parts on the mirrored points. Footprints keep their own orientation,
   # so the side-actuated power switch turns to face the right board's outer edge.
@@ -598,21 +521,18 @@ pcbs:
       main:
         outline: _pcb_outline_right
     footprints:
-      m2_screws: {<<: *m2_screws, asym: clone}
       m2_spacers: {<<: *m2_spacers, asym: clone}
       key_switches: {<<: *key_switches, asym: clone}
       diodes: {<<: *diodes, asym: clone}
-      mcu: {<<: *mcu, asym: clone}
-      jlcpcb_order_number_text: {<<: *jlcpcb_order_number_text, asym: clone}
-      nice_view: {<<: *nice_view, asym: clone}
+      xiao: {<<: *xiao, asym: clone}
+      battery_pads: {<<: *battery_pads, asym: clone}
       on_off_switch:
         <<: *on_off_switch
         asym: clone
         adjust:
-          shift: [1.5 ks -0.5, 0.375 kp -46.50]
-          rotate: 180
-      reset_switch: {<<: *reset_switch, asym: clone}
-      battery_connector: {<<: *battery_connector, asym: clone}
+          shift: [-0.5 ks + 1.85, -6.5]
+          rotate: 0
+      jlcpcb_order_number_text: {<<: *jlcpcb_order_number_text, asym: clone}
 
 cases:
   splitzmk_bottom_tray:
@@ -621,9 +541,9 @@ cases:
       extrude: bottom_plate_thickness + internal_distance_between_plates + top_plate_thickness
       shift: [-75,0,0]
     - what: outline
-      name: _mcu_wall_cutout
-      extrude: 2.2
-      shift: [-75, 0, bottom_plate_thickness]
+      name: _usb_wall_cutout
+      extrude: bottom_plate_thickness + internal_distance_between_plates + top_plate_thickness
+      shift: [-75, 0, 0]
       operation: subtract
     - what: outline
       name: _bottom_case_outer_outline
