@@ -14,6 +14,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 
 - [`ergogen/config.yaml`](ergogen/config.yaml): the design source (layout, outlines, footprints, nets, case).
 - [Generation guide](docs/ergogen.md): local setup, generating the boards, routing and fabrication exports.
+- [Bill of materials](docs/bom.md): parts for the breadboard test and for both halves, with part numbers.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
 - Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
