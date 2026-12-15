@@ -46,6 +46,8 @@ jobs:
           path: |
             gerbers/${{ matrix.board }}.zip
             gerbers/${{ matrix.board }}_autorouted.zip
+            gerbers/${{ matrix.board }}_autorouted-bom.csv
+            gerbers/${{ matrix.board }}_autorouted-cpl.csv
             gerbers/${{ matrix.board }}_manually_routed.zip
             docs/images/${{ matrix.board }}-*.png
             docs/images/${{ matrix.board }}_autorouted-*.png

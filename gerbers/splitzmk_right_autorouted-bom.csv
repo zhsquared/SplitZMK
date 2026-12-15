@@ -1,0 +1,6 @@
+Comment,Designator,Footprint,LCSC Part #
+1 kΩ 0603,"R1,R2",passive_0603,C21190
+"1 nF 0603, X7R, 50 V","C1,C2",passive_0603,C1588
+1N4148W,"D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14,D15,D16,D17,D18,D19,D20,D21,D22,D23,D24",diode_sod123,C81598
+Kailh CPG135001S30 Choc hot-swap socket,"S17,S18",switch_choc_hotswap,C5333465
+Kailh CPG151101S11 MX hot-swap socket,"S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16",switch_mx,C2803348
