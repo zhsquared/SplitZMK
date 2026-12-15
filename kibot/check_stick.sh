@@ -12,7 +12,7 @@ export SPLITZMK_3DMODELS
 # The FreeCAD snap reads only its own folder, so the inputs are staged there.
 stage=${SPLITZMK_FIT_STAGE:-$HOME/snap/freecad/common/splitzmk-fit}
 mkdir -p "$stage" reports/fit
-cp kibot/check_stick.py "$stage/"
+cp kibot/check_stick.py models/parts.py "$stage/"
 status=0
 for board in "$@"; do
     routed="pcbs/${board}_autorouted.kicad_pcb"

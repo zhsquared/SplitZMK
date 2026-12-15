@@ -25,6 +25,8 @@
 //    the stick's 3D model, quoted, for example '"${VAR}/model.step"'; none if empty.
 //  stick_3dmodel_xyz_offset, stick_3dmodel_xyz_rotation: default [0, 0, 0]
 //    the model's offset (mm) and rotation (degrees) to line it up with the pads.
+//  cap_3dmodel_filename: default is ''
+//    the thumb cap's 3D model, quoted, in the footprint's frame; none if empty.
 
 module.exports = {
   params: {
@@ -32,6 +34,7 @@ module.exports = {
     stick_3dmodel_filename: '',
     stick_3dmodel_xyz_offset: [0, 0, 0],
     stick_3dmodel_xyz_rotation: [0, 0, 0],
+    cap_3dmodel_filename: '',
     X: { type: 'net', value: 'JOY_X' },
     Y: { type: 'net', value: 'JOY_Y' },
     PWR: { type: 'net', value: 'JOY_PWR' },
@@ -72,6 +75,12 @@ module.exports = {
       (scale (xyz 1 1 1))
       (rotate (xyz ${p.stick_3dmodel_xyz_rotation.join(' ')}))
     )` : ''
+    const cap = p.cap_3dmodel_filename ? `
+    (model ${p.cap_3dmodel_filename}
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))
+    )` : ''
     return `
   (footprint "splitzmk:joystick_rkjxv_thb"
     (layer "F.Cu")
@@ -81,7 +90,7 @@ module.exports = {
     (attr through_hole)
     (fp_rect (start -7.6 -9.7) (end 9.7 11.6) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
     (fp_circle (center 0 0) (end 2 0) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
-    (fp_rect (start -8.1 -10.2) (end 10.2 12.1) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))${pads}${model}
+    (fp_rect (start -8.1 -10.2) (end 10.2 12.1) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))${pads}${model}${cap}
   )
 `
   }
