@@ -19,6 +19,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [Keymap tests](docs/keymap-tests.md): the keymap run with simulated key presses, in Docker.
 - [Renode tests](docs/renode.md): the left half's real firmware on a simulated nRF52840, with the key matrix, stick and battery modeled.
 - [Bluetooth tests](docs/ble-tests.md): both halves and a test host on a simulated Bluetooth radio, with right-half keys and stick motion reaching the host.
+- [Design rationale](docs/rationale.md): why each feature is there, which other boards do the same, and when it was decided.
 - [Verification](docs/verification.md): everything that has to be right for a half to work, what checks it before the parts are bought, and what's still open.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
