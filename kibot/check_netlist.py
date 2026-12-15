@@ -175,7 +175,7 @@ def check(board_path, firmware_dir):
     # Each switching element is a pair of nets that a press joins.
     elements = []
     for fp in footprints:
-        if 'switch_mx' in fp.lib:
+        if 'switch_mx' in fp.lib or 'switch_choc' in fp.lib:
             nets = sorted(fp.nets())
             if len(nets) != 2:
                 problems.append(f'{fp.ref}: expected 2 nets on the switch, found {nets}')

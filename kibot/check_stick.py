@@ -6,6 +6,10 @@ with every 3D model. A cylinder cap sits on the C&K THB001P's lever and tilts to
 keycap contact. The THB001P's pivot height isn't published, so pivots of 3, 6 and 9 mm
 bracket it. The check fails when a 14 mm cap on the lowest pivot, the worst case,
 stops short of the stick's full tilt. Writes a Markdown report beside the inputs.
+
+Choc keycaps have no linked model, so each Choc switch gets a 17.5 x 16.5 mm block
+(the MBK keycap's size, splitkb's MBK specifications) reaching 3.5 mm above the
+switch's 8.05 mm top in kiswitch's model, a margin since no keycap height is published.
 """
 import math
 import os
@@ -30,6 +34,8 @@ CHECKED_CAP, CHECKED_PIVOT = 14, 3
 DIRECTIONS = range(0, 360, 15)
 # KiCad names each exported part after its model file: the OPK keycap is row3_U1.step.
 KEYCAP_LABEL = 'row3_U'
+CHOC_KEYCAP = (17.5, 16.5)
+CHOC_KEYCAP_Z = (3.0, 8.05 + 3.5)
 SEARCH_RADIUS = 40.0
 STEP_DEGREES = 0.25
 MAX_TILT = 40.0
@@ -48,6 +54,20 @@ def stick_centers(pcb_text):
         at = re.search(r'\(at ([-\d.]+) ([-\d.]+)', pcb_text[match.end():])
         centers.append((float(at.group(1)), -float(at.group(2))))
     return centers
+
+
+def choc_keycaps(pcb_text, top):
+    """A block for each Choc switch's keycap, in the STEP export's frame (y up)."""
+    blocks = []
+    for match in re.finditer(r'\(footprint "splitzmk:switch_choc[^"]*"', pcb_text):
+        at = re.search(r'\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', pcb_text[match.end():])
+        width, depth = CHOC_KEYCAP
+        low, high = CHOC_KEYCAP_Z
+        block = Part.makeBox(width, depth, high - low, Vector(-width / 2, -depth / 2, top + low))
+        block.rotate(Vector(0, 0, 0), Vector(0, 0, 1), float(at.group(3) or 0))
+        block.translate(Vector(float(at.group(1)), -float(at.group(2)), 0))
+        blocks.append(block)
+    return blocks
 
 
 def first_contact(cap, keycaps, pivot, phi):
@@ -82,7 +102,9 @@ def main():
         raise SystemExit(f'{name}: expected one board named {pcb_label}, found {len(boards)}')
     top = global_shape(boards[0]).optimalBoundingBox().ZMax
     with open(base + '.kicad_pcb') as pcb:
-        centers = stick_centers(pcb.read())
+        pcb_text = pcb.read()
+    centers = stick_centers(pcb_text)
+    chocs = choc_keycaps(pcb_text, top)
     if not centers:
         raise SystemExit(f'{name}: no stick footprint found')
 
@@ -92,7 +114,7 @@ def main():
              'Directions are degrees counterclockwise from rightward in KiCad\'s view.', '']
     failed = False
     for cx, cy in centers:
-        keycaps = [global_shape(o) for o in shapes if o.Label.startswith(KEYCAP_LABEL)]
+        keycaps = [global_shape(o) for o in shapes if o.Label.startswith(KEYCAP_LABEL)] + chocs
         keycaps = [s for s in keycaps
                    if math.hypot(s.BoundBox.Center.x - cx, s.BoundBox.Center.y - cy) < SEARCH_RADIUS]
         if not keycaps:
