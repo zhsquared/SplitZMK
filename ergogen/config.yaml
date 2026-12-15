@@ -52,7 +52,20 @@ units:
   pcb_to_case_wall_tolerance: 0.25
   bottom_plate_thickness: 1.0
   top_plate_thickness: 1.6
-  internal_distance_between_plates: 4
+  # From the board's back to the case floor. The XIAO hangs about 4.5 mm below the
+  # board and the MX sockets about 2 mm, with the battery under the sockets: 5 mm
+  # leaves each about 0.5 mm.
+  internal_distance_between_plates: 5
+  # The battery: a 254050 LiPo cell (2.5 x 40 x 50 mm, 500 mAh) on the case floor,
+  # held by low ribs on three sides. Its wire end, toward the battery pads, stays open
+  # between two corner stubs.
+  battery_width: 40
+  battery_length: 50
+  battery_thickness: 2.5
+  battery_clearance: 0.3
+  battery_rib_width: 0.8
+  battery_rib_height: 1
+  battery_stub: 5
 
   # Joystick spot under the ring and middle columns, at most 2U each way. Its top
   # meets the middle column's bottom key; its bottom lines up with the pinky's
@@ -147,6 +160,14 @@ points:
       anchor:
         - ref: xiao
           shift: [0, 3.95]
+    # The battery's center, on the case floor under the ring, middle and index
+    # columns' sockets, centered in the space between the XIAO and the standoffs.
+    battery:
+      key.tags:
+        - helper
+      anchor:
+        - ref: matrix_middle_home
+          shift: [0, -4.5]
 
     # Spacer screws sit on column edges in the lower half of a key, clear of the
     # hotswap sockets and diodes in its upper half.
@@ -164,13 +185,15 @@ points:
       anchor:
         - ref: matrix_pinky_bottom
           shift: [0.5 ks, -4]
-    screw_pcb_middle_index:
+    # On the index and inner columns' edge, not the middle and index columns', so
+    # the middle of the board's underside is free for a flat battery.
+    screw_pcb_index_inner_home:
       key.tags:
         - helper
         - screw
       anchor:
         - ref: matrix_index_home
-          shift: [-0.5 ks, -5]
+          shift: [0.5 ks, -5]
     screw_pcb_index_inner:
       key.tags:
         - helper
@@ -227,25 +250,6 @@ outlines:
       where:
         - [key, "-/^mirror_/"]
       size: [keycw, keych]
-  _hex_outline:
-    - what: rectangle
-      where:
-        - [key, "-/^mirror_/"]
-      size: [9.2376,16]
-      adjust:
-        rotate: 0
-    - what: rectangle
-      where:
-        - [key, "-/^mirror_/"]
-      size: [9.2376,16]
-      adjust:
-        rotate: 60
-    - what: rectangle
-      where:
-        - [key, "-/^mirror_/"]
-      size: [9.2376,16]
-      adjust:
-        rotate: -60
   _switch_cutouts:
     - what: rectangle
       where:
@@ -295,10 +299,13 @@ outlines:
       name: _matrix_outline_right
 
   _screws:
-    - what: circle
+    - &screws_part
+      what: circle
       where:
         - [/screw_pcb/, "-/^mirror_/"]
       radius: screw_radius
+  _screws_right:
+    - {<<: *screws_part, asym: clone}
   _screw_heads:
     - what: circle
       where:
@@ -316,30 +323,96 @@ outlines:
       fillet: 0.5
       joints: 1
   _bottom_case_outer_outline:
-    - what: outline
+    - &case_outer_part
+      what: outline
       name: _backplate_outline
       expand: case_wall_thickness + pcb_to_case_wall_tolerance
       fillet: 0.5
       joints: 1
+  _bottom_case_outer_outline_right:
+    - {<<: *case_outer_part, name: _backplate_outline_right}
   _bottom_case_inner_outline:
-    - what: outline
+    - &case_inner_part
+      what: outline
       name: _backplate_outline
       expand: pcb_to_case_wall_tolerance
       fillet: 0.5
       joints: 1
+  _bottom_case_inner_outline_right:
+    - {<<: *case_inner_part, name: _backplate_outline_right}
   _bottom_case_walls:
     - what: outline
       name: _bottom_case_outer_outline
     - what: outline
       name: _bottom_case_inner_outline
       operation: subtract
+  _bottom_case_walls_right:
+    - what: outline
+      name: _bottom_case_outer_outline_right
+    - what: outline
+      name: _bottom_case_inner_outline_right
+      operation: subtract
   _usb_wall_cutout:
     # A gap in the tray wall at the XIAO's USB end, wide enough for a USB-C plug.
-    - what: rectangle
+    - &usb_wall_cutout_part
+      what: rectangle
       where: xiao
       size: [13, 2 * (case_wall_thickness + pcb_to_case_wall_tolerance) + 2]
       adjust:
         shift: [0, -10.55]
+  _usb_wall_cutout_right:
+    - {<<: *usb_wall_cutout_part, asym: clone}
+  # A gap in the outer wall for the power switch's slider, which reaches into the wall
+  # just under the board's edge: centered on the edge, 0.65 mm longer than the switch
+  # at each end.
+  _power_switch_wall_cutout:
+    - &power_switch_wall_cutout_part
+      what: rectangle
+      where: matrix_pinky_bottom
+      size: [2 * (case_wall_thickness + pcb_to_case_wall_tolerance) + 2, 9]
+      adjust:
+        shift: [-0.5 ks, -6.5]
+  _power_switch_wall_cutout_right:
+    - {<<: *power_switch_wall_cutout_part, asym: clone}
+  # A pin hole in the floor up to the XIAO's reset button, which faces the floor.
+  # The right half's XIAO is the same part as the left, not a mirror image, so its
+  # button is on the same side of its center: resist keeps Ergogen from mirroring the
+  # shift.
+  _reset_hole:
+    - &reset_hole_part
+      what: circle
+      where: xiao
+      radius: 1
+      adjust:
+        shift: [-5.72, -8.6]
+        resist: true
+  _reset_hole_right:
+    - {<<: *reset_hole_part, asym: clone}
+  # Ribs around the battery on the floor. The wire end, toward the XIAO, keeps only
+  # a stub at each corner.
+  _battery_ribs:
+    - &battery_ribs_outer
+      what: rectangle
+      where: battery
+      size:
+        - battery_width + 2 * (battery_clearance + battery_rib_width)
+        - battery_length + 2 * (battery_clearance + battery_rib_width)
+    - &battery_ribs_inner
+      what: rectangle
+      where: battery
+      size: [battery_width + 2 * battery_clearance, battery_length + 2 * battery_clearance]
+      operation: subtract
+    - &battery_ribs_wire_gap
+      what: rectangle
+      where: battery
+      size: [battery_width - 2 * battery_stub, 2 * battery_rib_width + 2]
+      adjust:
+        shift: [0, -0.5 battery_length - battery_clearance - 0.5 battery_rib_width]
+      operation: subtract
+  _battery_ribs_right:
+    - {<<: *battery_ribs_outer, asym: clone}
+    - {<<: *battery_ribs_inner, asym: clone}
+    - {<<: *battery_ribs_wire_gap, asym: clone}
   backplate:
     - what: outline
       name: _backplate_outline
@@ -577,6 +650,18 @@ pcbs:
         adjust:
           shift: [0, 14.45]
 
+      # The cell itself, for the 3D export and the fit check.
+      battery_cell: &battery_cell
+        what: splitzmk/battery_cell
+        where: battery
+        params:
+          side: B
+          width: battery_width
+          length: battery_length
+          thickness: battery_thickness
+          depth: internal_distance_between_plates
+          box_3dmodel_filename: '"${KIPRJMOD}/../models/box_1mm.step"'
+
       # On the outer edge, in the lower half of the pinky column's bottom-row key,
       # clear of its socket; turned so the slider faces the edge.
       on_off_switch: &on_off_switch
@@ -685,6 +770,10 @@ pcbs:
           CENTER: FW_CENTER
           COMMON: R4
           switch_3dmodel_filename: '"${SPLITZMK_3DMODELS}/alps_skrhade010/SKRHADE010/SKRHAD.STEP"'
+          # Harite's stem and round cap (fetch_3d_models.sh); the stem rests on the
+          # switch's collar, 3 mm above the board.
+          cap_3dmodel_filename: '"${SPLITZMK_3DMODELS}/harite/five_way_stem_round_cap.step"'
+          cap_3dmodel_xyz_offset: [0, 0, 3]
         adjust:
           rotate: 45
           resist: true
@@ -772,6 +861,7 @@ pcbs:
       thumb_diode_inner: {<<: *thumb_diode_inner, asym: clone, adjust: {shift: [-horizontal_diode_shift, -2], rotate: 90 + diode_rotation, resist: true}}
       xiao: {<<: *xiao, asym: clone}
       battery_pads: {<<: *battery_pads, asym: clone}
+      battery_cell: {<<: *battery_cell, asym: clone}
       on_off_switch:
         <<: *on_off_switch
         asym: clone
@@ -798,32 +888,54 @@ pcbs:
       joystick_filter_cy: {<<: *joystick_filter_cy, asym: clone}
 
 cases:
-  splitzmk_bottom_tray:
-    - what: outline
+  # One tray per half: the right XIAO is the same part as the left, not a mirror
+  # image, so the right tray isn't the left one mirrored. Each tray is the board's
+  # outline grown by the wall, from the floor up to the board's top face.
+  splitzmk_left_tray:
+    - &tray_walls
+      what: outline
       name: _bottom_case_walls
       extrude: bottom_plate_thickness + internal_distance_between_plates + top_plate_thickness
-      shift: [-75,0,0]
-    - what: outline
+      shift: [-75, 0, 0]
+    - &tray_usb
+      what: outline
       name: _usb_wall_cutout
       extrude: bottom_plate_thickness + internal_distance_between_plates + top_plate_thickness
       shift: [-75, 0, 0]
       operation: subtract
-    - what: outline
+    - &tray_power_switch
+      what: outline
+      name: _power_switch_wall_cutout
+      extrude: bottom_plate_thickness + internal_distance_between_plates + top_plate_thickness
+      shift: [-75, 0, 0]
+      operation: subtract
+    - &tray_floor
+      what: outline
       name: _bottom_case_outer_outline
       extrude: bottom_plate_thickness
-      shift: [-75,0,0]
-    # - what: outline
-    #   name: _bottom_case_superlight_inner_outline
-    #   extrude: bottom_plate_thickness
-    #   shift: [-75,0,0]
-    #   operation: subtract
-    # - what: outline
-    #   name: _hex_outline
-    #   extrude: bottom_plate_thickness
-    #   shift: [-75,0,0]
-    #   operation: subtract
-    - what: outline
+      shift: [-75, 0, 0]
+    - &tray_screws
+      what: outline
       name: _screws
       extrude: bottom_plate_thickness
-      shift: [-75,0,0]
+      shift: [-75, 0, 0]
       operation: subtract
+    - &tray_reset
+      what: outline
+      name: _reset_hole
+      extrude: bottom_plate_thickness
+      shift: [-75, 0, 0]
+      operation: subtract
+    - &tray_battery_ribs
+      what: outline
+      name: _battery_ribs
+      extrude: battery_rib_height
+      shift: [-75, 0, bottom_plate_thickness]
+  splitzmk_right_tray:
+    - {<<: *tray_walls, name: _bottom_case_walls_right}
+    - {<<: *tray_usb, name: _usb_wall_cutout_right}
+    - {<<: *tray_power_switch, name: _power_switch_wall_cutout_right}
+    - {<<: *tray_floor, name: _bottom_case_outer_outline_right}
+    - {<<: *tray_screws, name: _screws_right}
+    - {<<: *tray_reset, name: _reset_hole_right}
+    - {<<: *tray_battery_ribs, name: _battery_ribs_right}
