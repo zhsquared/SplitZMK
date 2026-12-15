@@ -61,7 +61,6 @@ Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the 
 - **Making KiCad find them:** point the `SPLITZMK_3DMODELS` path variable at that folder (Preferences > Configure Paths).
 - **The stick:** C&K publishes no THB001P model we could download, so `models/thb001p.step` is drawn from its datasheet drawing (C&K THB Series datasheet, p. C-11): body, pots, push switch and shaft, upright.
 - **Reviewing in 3D:** [`kibot/review_3d.sh`](kibot/review_3d.sh) `[board]` exports a routed board with every model and opens it in FreeCAD, with each stick's cap added at full tilt, in red, toward the keycap it comes closest to. [`kibot/check_stick.sh`](kibot/check_stick.sh) measures the same tilt for several cap sizes ([verification](docs/verification.md#physical-fit)).
-- **One click in Herdr:** [`herdr/install.sh`](herdr/install.sh) installs a Herdr mod whose command palette entries (type "SplitZMK") open the 3D review, the stick check, or a board in KiCad, each in a new tab.
 
 ## Firmware
 
