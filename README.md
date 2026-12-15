@@ -24,7 +24,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [Verification](docs/verification.md): everything that has to be right for a half to work, what checks it before the parts are bought, and what's still open.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
-- Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/), [plate outlines](outlines/), [bottom tray](cases/).
+- Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/) with JLCPCB's parts and placement files, [plate outlines](outlines/), [bottom tray](cases/). [`kibot/print_1to1.sh`](kibot/print_1to1.sh) prints the boards and plate at actual size.
 
 ## Boards
 
