@@ -1,0 +1,2 @@
+s/^d_02: @[0-9:.]+  \[[0-9:.,]+\] <dbg> ble_central: (pairing_complete: Pairing complete)$/\1/p
+s/^d_02: @[0-9:.]+ +([0-9a-f]{2}( {1,2}[0-9a-f]{2})*) +\|.*$/report: \1/p

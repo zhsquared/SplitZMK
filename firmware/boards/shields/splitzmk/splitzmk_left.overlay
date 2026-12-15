@@ -3,7 +3,7 @@
 #include <dt-bindings/zmk/input_transform.h>
 #include <input/processors.dtsi>
 
-// The left half is the central, so both sticks' listeners live here.
+// The left half is the central, so both sticks' listeners run here.
 / {
     // The left stick scrolls; pushing it away from you scrolls up.
     left_stick_listener: left_stick_listener {
@@ -15,10 +15,8 @@
             , <&zip_scroll_scaler 1 40>
             ;
     };
+};
 
-    // The right stick moves the cursor.
-    right_stick_listener: right_stick_listener {
-        compatible = "zmk,input-listener";
-        device = <&right_stick_split>;
-    };
+&right_stick_listener {
+    status = "okay";
 };

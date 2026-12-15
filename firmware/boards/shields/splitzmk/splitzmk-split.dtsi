@@ -1,0 +1,19 @@
+// The right stick's link to the left half. The right half's overlay gives the
+// link its device; the left half's turns on the listener, which moves the cursor.
+/ {
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        right_stick_split: right_stick_split@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+        };
+    };
+
+    right_stick_listener: right_stick_listener {
+        compatible = "zmk,input-listener";
+        status = "disabled";
+        device = <&right_stick_split>;
+    };
+};

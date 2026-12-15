@@ -1,0 +1,14 @@
+#include "../right.dtsi"
+
+// The right half's stick moves right 10 and up 5, then left 10 and down 5, one
+// axis every 2 s from 12 s. The right stick's listener has no input processors,
+// so the host's cursor moves by exactly those amounts.
+&mock_stick {
+    event-startup-delay = <12000>;
+    events
+        = <INPUT_EV_REL INPUT_REL_X 10 0>
+        , <INPUT_EV_REL INPUT_REL_Y (-5) 1>
+        , <INPUT_EV_REL INPUT_REL_X (-10) 0>
+        , <INPUT_EV_REL INPUT_REL_Y 5 1>
+        ;
+};
