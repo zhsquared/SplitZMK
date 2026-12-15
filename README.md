@@ -60,6 +60,7 @@ Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the 
 - **Fetching them:** [`fetch_3d_models.sh`](fetch_3d_models.sh) downloads them into a `3D models` folder beside the repository, or into `$SPLITZMK_3DMODELS` if it's set.
 - **Making KiCad find them:** point the `SPLITZMK_3DMODELS` path variable at that folder (Preferences > Configure Paths).
 - **The stick:** C&K publishes no THB001P model we could download, so `models/thb001p.step` is drawn from its datasheet drawing (C&K THB Series datasheet, p. C-11): body, pots, push switch and shaft, upright.
+- **Fit check:** [`kibot/check_fit.sh`](kibot/check_fit.sh) checks every part against every other, with the switch plate and standoffs added, and fails on any overlap ([verification](docs/verification.md#physical-fit)).
 - **Reviewing in 3D:** [`kibot/review_3d.sh`](kibot/review_3d.sh) `[board]` exports a routed board with every model and opens it in FreeCAD, with each stick's cap added at full tilt, in red, toward the keycap it comes closest to. [`kibot/check_stick.sh`](kibot/check_stick.sh) measures the same tilt for several cap sizes ([verification](docs/verification.md#physical-fit)).
 
 ## Firmware
