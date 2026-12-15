@@ -50,6 +50,7 @@ Tools: a soldering iron and a multimeter.
 
 ## Not in the design yet
 
+- A cap for each stick, 10 mm across. The THB001P ships with a bare 4 mm plastic shaft with flats, and no cap is sold for it, so the cap is printed to its "Rocker head dimension" drawing (C&K THB Series datasheet, p. C-11). The stick check confirms a 10 mm cap reaches full tilt.
 - A cap for each 5-way switch. Its stem (φ3 mm) stops 5 mm above the board, well below the keycaps, so it needs a tall custom cap.
 - The USB-C link between the halves.
 - The case, which sets the battery size and the standoff lengths.

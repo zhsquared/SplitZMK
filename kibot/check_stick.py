@@ -2,10 +2,9 @@
 
 Runs inside FreeCAD, started by kibot/check_stick.sh, on a routed board's STEP export
 with every 3D model. A cylinder cap sits on the C&K THB001P's lever and tilts toward
-24 directions about a pivot above the board; each run finds the tilt at the first
-keycap contact. The THB001P's pivot height isn't published, so pivots of 3, 6 and 9 mm
-bracket it. The check fails when a 14 mm cap on the lowest pivot, the worst case,
-stops short of the stick's full tilt. Writes a Markdown report beside the inputs.
+24 directions about its pivot; each run finds the tilt at the first keycap contact.
+The check fails when the 10 mm cap the board uses stops short of the stick's full tilt.
+Writes a Markdown report beside the inputs.
 
 Choc keycaps have no linked model, so each Choc switch gets a 17.5 x 16.5 mm block
 (the MBK keycap's size, splitkb's MBK specifications) reaching 3.5 mm above the
@@ -21,16 +20,16 @@ import Import
 import Part
 from FreeCAD import Vector
 
-# C&K THB Series datasheet: lever top above the board (p. C-11, THB001P drawing) and
-# tilt from vertical (p. C-10, specifications).
+# C&K THB Series datasheet: lever top and pivot above the board (p. C-11, THB001P side
+# view: 19.45 mm, and 6.45 mm to the rocker's center line) and tilt (p. C-10).
 LEVER_TOP = 19.45
+PIVOT = 6.45
 FULL_TILT = 26.0
 # A plain cylinder cap: its top 1.5 mm above the lever top, its skirt 3 mm below.
 CAP_ABOVE = 1.5
 CAP_HEIGHT = 4.5
 CAPS = (10, 12, 14, 16)
-PIVOTS = (3, 6, 9)
-CHECKED_CAP, CHECKED_PIVOT = 14, 3
+CHECKED_CAP = 10
 DIRECTIONS = range(0, 360, 15)
 # KiCad names each exported part after its model file: the OPK keycap is row3_U1.step.
 KEYCAP_LABEL = 'row3_U'
@@ -110,7 +109,7 @@ def main():
 
     lines = [f'# Stick check: {name}', '',
              f'Tilt at the first keycap contact; the THB001P tilts {FULL_TILT:g}°. '
-             f'Checked: a {CHECKED_CAP} mm cap on a {CHECKED_PIVOT} mm pivot. '
+             f'Checked: the {CHECKED_CAP} mm cap, pivot {PIVOT:g} mm above the board. '
              'Directions are degrees counterclockwise from rightward in KiCad\'s view.', '']
     failed = False
     for cx, cy in centers:
@@ -121,19 +120,16 @@ def main():
             raise SystemExit(f'{name}: no keycap models near the stick at ({cx}, {-cy})')
         compound = Part.makeCompound(keycaps)
         lines += [f'Stick at ({cx:g}, {-cy:g}), {len(keycaps)} keycaps nearby.', '',
-                  '| Cap | ' + ' | '.join(f'Pivot {p} mm' for p in PIVOTS) + ' |',
-                  '| --- |' + ' --- |' * len(PIVOTS)]
+                  '| Cap | First contact |', '| --- | --- |']
         for diameter in CAPS:
             cap = Part.makeCylinder(diameter / 2, CAP_HEIGHT,
                                     Vector(cx, cy, top + LEVER_TOP + CAP_ABOVE - CAP_HEIGHT))
-            cells = []
-            for height in PIVOTS:
-                pivot = Vector(cx, cy, top + height)
-                tilt, phi = min((first_contact(cap, compound, pivot, d), d) for d in DIRECTIONS)
-                cells.append(f'{tilt:.1f}° (toward {phi}°)' if tilt < MAX_TILT else f'over {MAX_TILT:g}°')
-                if (diameter, height) == (CHECKED_CAP, CHECKED_PIVOT) and tilt < FULL_TILT:
-                    failed = True
-            lines.append(f'| {diameter} mm | ' + ' | '.join(cells) + ' |')
+            pivot = Vector(cx, cy, top + PIVOT)
+            tilt, phi = min((first_contact(cap, compound, pivot, d), d) for d in DIRECTIONS)
+            cell = f'{tilt:.1f}° (toward {phi}°)' if tilt < MAX_TILT else f'over {MAX_TILT:g}°'
+            if diameter == CHECKED_CAP and tilt < FULL_TILT:
+                failed = True
+            lines.append(f'| {diameter} mm | {cell} |')
             print(lines[-1], flush=True)
         lines.append('')
     lines.append('Result: ' + ('FAIL' if failed else 'PASS'))
