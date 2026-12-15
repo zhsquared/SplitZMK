@@ -28,7 +28,7 @@ Tools: a soldering iron and a multimeter.
 | --- | --- | --- | --- | --- | --- |
 | PCB | 1 | 2 | `splitzmk_left`, `splitzmk_right` (JLCPCB, 5 minimum per design) | | |
 | Switch plate (FR-4, 1.6 mm) | 1 | 2 | `frontplate` | | Top |
-| Backplate (FR-4, 1.0 mm) | 1 | 2 | `backplate` | | Bottom |
+| Backplate (FR-4, 1.0 mm) | 1 | 2 | `backplate` | | Bottom; not needed with the printed tray, whose floor takes its place |
 | Seeed XIAO nRF52840, no headers | 1 | 2 | Seeed [102010448](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010448/16652893) | | Back, soldered flat by its edge pads; its battery and NFC pads solder through holes from the top |
 | Key switch, MX, 3-pin or 5-pin | 16 | 32 | Your choice | | Top |
 | Keycap, MX, 1U | 16 | 32 | Your choice | | Top |
@@ -42,17 +42,29 @@ Tools: a soldering iron and a multimeter.
 | Capacitor, 1 nF, 0603, X7R, 50 V | 2 | 4 | Samsung CL10B102KB8NNNC | [C1588](https://www.lcsc.com/product-detail/C1588.html) | Back, stick filter |
 | 5-way switch | 1 | 2 | Alps SKRHADE010 (SKRHABE010 fits the same pads) | | Top, under the ring column |
 | Power switch | 1 | 2 | Alps SSSS811101 | | Back, at the outer edge |
-| LiPo battery, 3.7 V, with protection | 1 | 2 | Size set by the case | | Battery pads on the back |
-| M2 standoffs and screws | 5 | 10 | Lengths set by the case | | Mounting holes |
+| LiPo battery, 3.7 V, with protection and leads | 1 | 2 | 254050: 2.5 x 40 x 50 mm, 500 mAh ([FP Battery's stock table](https://www.fpbattery.com/3-7v-500mah-lithium-polymer-battery/)); any cell up to 2.5 mm thick fits under the sockets | | On the tray floor between its ribs; leads to the battery pads |
+| M2 standoff, 10 mm, female to female | 5 | 10 | | | From the tray floor through the board's 4.3 mm holes to the plate: 5 mm below the board, 1.6 mm of board, 3.4 mm up to the plate's underside. The board rides on its switches, which clip into the plate |
+| M2 screw, 3 mm | 5 | 10 | | | Up through the tray floor into each standoff |
+| M2 screw, 4 mm | 5 | 10 | | | Down through the plate into each standoff |
 
 - **Spares:** buy about 10% extra sockets and diodes.
 - **JLCPCB assembly:** `./build.sh` writes each routed board's parts list and placement file beside its Gerbers (`gerbers/<board>_autorouted-bom.csv` and `-cpl.csv`). JLCPCB places the parts with LCSC numbers: on the bottom, the sockets, 19 diodes and the stick's filter; on top, the 5-way's 5 diodes. Assembling one side costs less; with the bottom only, solder the 5 top diodes by hand beside the 5-way. Parts JLCPCB places come with the order; don't buy them separately.
 - **By hand:** JLCPCB's assembly library has no 5-way (SKRHADE010), power switch (SSSS811101), stick (THB001P) or XIAO; those are soldered by hand.
 - **Ordering at JLCPCB:** upload `gerbers/<board>_autorouted.zip`, turn on PCB Assembly, then upload the `-bom.csv` and `-cpl.csv` files. Its parts check shows each part's stock, and the placement preview shows every part on the board; a part drawn turned or flipped needs a rotation fix before ordering.
 
+## Printed parts
+
+| Part | Per half | Total | File | Notes |
+| --- | --- | --- | --- | --- |
+| Tray | 1 | 2 | [`cases/splitzmk_left_tray.stl`](../cases/splitzmk_left_tray.stl), [`cases/splitzmk_right_tray.stl`](../cases/splitzmk_right_tray.stl) | One per half, not mirrored: the right XIAO is the same part as the left, so its reset hole is on the same side. Print floor down |
+| Stick cap, 10 mm | 1 | 2 | [`models/print/`](../models/print/) | Three bores, 0.1, 0.2 and 0.3 mm wider than the shaft, since printers print holes small: print all three and keep the one that grips. Print bore down |
+| 5-way stem and cap | 1 | 2 | Harite's `printables/Stem.stl` and `printables/Cap - Round.stl` ([Harite](https://github.com/dlip/harite), GPL-3.0) | The stem slides onto the switch's stem, rests on its collar 3 mm above the board and is glued (Harite's `build.md`, parts list); the cap screws on. Its top is 11.8 mm above the board Harite prints both at 0.1 mm layers with a brim (`build.md`, "Print Settings") |
+| M2 heat-set insert, 3 mm long, 3.5 mm across | 1 | 2 | | Melted into the 5-way stem's top (Harite's `build.md`) |
+| M2 flat-head screw, 4 mm | 1 | 2 | | Holds the 5-way cap on its stem |
+
+The stick cap is drawn to the THB001P's "Rocker head dimension" drawing (C&K THB Series datasheet, p. C-11): a 4 mm shaft with 3 mm flats. Its top is dished 0.6 mm for the thumb.
+
 ## Not in the design yet
 
-- A cap for each stick, 10 mm across. The THB001P ships with a bare 4 mm plastic shaft with flats, and no cap is sold for it, so the cap is printed to its "Rocker head dimension" drawing (C&K THB Series datasheet, p. C-11). The stick check confirms a 10 mm cap reaches full tilt.
-- A cap for each 5-way switch. Its stem (φ3 mm) stops 5 mm above the board, well below the keycaps, so it needs a tall custom cap.
 - The USB-C link between the halves.
-- The case, which sets the battery size and the standoff lengths.
+- Feet under the tray: a USB-C cable's molded grip can reach below the tray's floor (the fit check's report gives how far).

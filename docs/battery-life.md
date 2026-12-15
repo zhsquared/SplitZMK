@@ -1,6 +1,6 @@
 # Battery life
 
-An estimate for each half, from ZMK's own power model plus the parts SplitZMK adds. The battery's size is set by the case, so the table covers three common cells.
+An estimate for each half, from ZMK's own power model plus the parts SplitZMK adds. The case holds a 254050 cell (2.5 x 40 x 50 mm, 500 mAh); the table also covers smaller cells.
 
 ## Model
 
@@ -25,9 +25,11 @@ One paired computer; average current I = self-discharge + 5 µA + (Bluetooth + t
 | Left | 110 mAh | 14 days (11 pessimistic) | 7 days (6) |
 | Left | 200 mAh | 25 days (20) | 13 days (10) |
 | Left | 300 mAh | 37 days (29) | 19 days (15) |
+| Left | 500 mAh, the case's cell | 59 days (46) | 31 days (25) |
 | Right | 110 mAh | 143 days (112) | 93 days (73) |
 | Right | 200 mAh | 211 days (166) | 147 days (116) |
 | Right | 300 mAh | 263 days (206) | 193 days (151) |
+| Right | 500 mAh, the case's cell | 326 days (256) | 257 days (202) |
 
 - **The left half sets the charging rhythm:** its Bluetooth link to the right half is 95% of its awake draw. This is how ZMK splits work; the left half also talks to the computer.
 - **The stick costs little:** 1.9 µA, under 0.4% of the left half's awake draw.
