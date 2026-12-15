@@ -87,6 +87,16 @@ module.exports = {
     pads += hole('17', 3.8, 9.237, p.NFC1)
     pads += hole('18', 5.705, 9.237, p.NFC2)
 
+    // Copper behind the chip antenna (ANT1 in Seeed's 3D model, x -3.4 to -0.2, y 8.6
+    // to 10.2) detunes it, so the face under the module keeps tracks 2 mm clear.
+    const corners = [[-5.4, 6.6], [1.8, 6.6], [1.8, 12.4], [-5.4, 12.4]]
+    const antenna_keepout = `
+  (zone (net 0) (net_name "") (layers "${s}.Cu") (name "xiao_antenna") (hatch edge 0.5)
+    (connect_pads (clearance 0)) (min_thickness 0.25) (filled_areas_thickness no)
+    (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))
+    (fill (thermal_gap 0.5) (thermal_bridge_width 0.5))
+    (polygon (pts ${corners.map(([cx, cy]) => `(xy ${p.eaxy(cx, flip * cy)})`).join(' ')})))`
+
     const model = p.xiao_3dmodel_filename ? `
     (model ${p.xiao_3dmodel_filename}
       (offset (xyz ${p.xiao_3dmodel_xyz_offset.join(' ')}))
@@ -103,7 +113,7 @@ module.exports = {
     (fp_rect (start -8.9 ${y(-10.55)}) (end 8.9 ${y(10.4)}) (stroke (width 0.1) (type solid)) (fill none) (layer "${s}.Fab"))
     (fp_rect (start -9.7 ${y(-11)}) (end 9.7 ${y(10.85)}) (stroke (width 0.05) (type solid)) (fill none) (layer "${s}.CrtYd"))
     (fp_text user "USB" (at 0 ${y(-8.9)} ${p.r}) (layer "${s}.SilkS") (effects (font (size 1 1) (thickness 0.15))${justify}))${pads}${model}
-  )
+  )${antenna_keepout}
 `
   }
 }
