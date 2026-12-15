@@ -2,8 +2,8 @@
 # Writes models/*.step from models/parts.py with FreeCAD's freecad.cmd.
 set -eu
 cd "$(dirname "$0")"
-# The FreeCAD snap reads and writes only its own folder, so the work happens there.
-stage=${SPLITZMK_FIT_STAGE:-$HOME/snap/freecad/common/splitzmk-fit}/models
+. ../kibot/freecad_stage.sh
+stage=$stage/models
 mkdir -p "$stage"
 cp parts.py make_models.py "$stage/"
 SPLITZMK_MODELS_DIR="$stage" freecad.cmd -c "exec(open('$stage/make_models.py').read())"

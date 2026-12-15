@@ -9,9 +9,7 @@ cd "$(dirname "$0")/.."
 export SPLITZMK_3DMODELS
 board=${1:-splitzmk_left}
 
-# The FreeCAD snap reads only its own folder, so the inputs are staged there.
-stage=${SPLITZMK_FIT_STAGE:-$HOME/snap/freecad/common/splitzmk-fit}
-mkdir -p "$stage"
+. kibot/freecad_stage.sh
 cp kibot/review_3d.py kibot/check_stick.py models/parts.py "$stage/"
 routed="pcbs/${board}_autorouted.kicad_pcb"
 echo "Exporting $routed with its 3D models..."

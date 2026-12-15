@@ -9,9 +9,8 @@ cd "$(dirname "$0")/.."
 export SPLITZMK_3DMODELS
 [ $# -gt 0 ] || set -- splitzmk_left splitzmk_right
 
-# The FreeCAD snap reads only its own folder, so the inputs are staged there.
-stage=${SPLITZMK_FIT_STAGE:-$HOME/snap/freecad/common/splitzmk-fit}
-mkdir -p "$stage" reports/fit
+. kibot/freecad_stage.sh
+mkdir -p reports/fit
 cp kibot/check_stick.py models/parts.py "$stage/"
 status=0
 for board in "$@"; do
