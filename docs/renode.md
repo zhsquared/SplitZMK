@@ -11,6 +11,7 @@ The Renode tests run the left half's real firmware, the ARM program a XIAO would
 | Five-Way On The NFC Row | Presses up, left and press on row 4 (P0.09, an NFC pin) | Up (0x52), Left (0x50), Enter (0x28) |
 | Stick Calibrates With Its Pots Powered | Leaves the stick centered | Both axes calibrate at 2048, and nothing scrolls |
 | Stick Scrolls | Tilts X to 95%, then Y to 95% | One step right (`1/0`), then one wheel step (`0/-1`) |
+| Sleeps On Battery With Every Key Able To Wake It | Hides USB power, then leaves the board idle for 25 s (the simulation build sleeps after 20 s) | ZMK writes POWER's SYSTEMOFF; every row is an input with its pull-down, sensing high (PIN_CNF 0x20004); every column (P1.11 to P1.15) drives high; a press raises its row, the DETECT that wakes a real chip |
 
 The expected values are worked out by hand:
 
@@ -25,6 +26,7 @@ Breaking the firmware on purpose shows each test catches its part:
 | The stick's power on the wrong pin | Calibrates at 0 | Both stick tests |
 | The battery switch at the wrong polarity | Raw 4095, "10655 mV" | Boot test |
 | Two rows swapped | `q` never comes | Matrix test |
+| No `wakeup-source` on the matrix | Rows disconnected in sleep (PIN_CNF 2) | Sleep test |
 
 ## Run them
 
@@ -75,7 +77,7 @@ All the simulation's files are in [`firmware/sim/`](../firmware/sim/):
 
 | File | What it does |
 | --- | --- |
-| `sim.overlay`, `sim.conf` | Turn on the XIAO's UART for the log, and turn off its QSPI flash chip, which Renode doesn't model and ZMK doesn't use. The UART shares pins with matrix columns, so this build is for simulation only. |
+| `sim.overlay`, `sim.conf` | Turn on the XIAO's UART for the log, moved onto the QSPI flash's pins (P0.20, P0.24), since its own pins are columns C1 and C2; turn off the QSPI flash chip, which Renode doesn't model and ZMK doesn't use; and sleep after 20 idle seconds instead of 30 minutes. |
 | `splitzmk.repl` | The chip plus the board: the UART in the nRF's legacy mode, Renode's USB model, and the two models below, wired to the firmware's pins. |
 | `KeyMatrix.cs` | The key matrix: a pressed key connects its column (P1.11 to P1.15) to its row (P0.28, P0.29, P0.04, P0.05, P0.09). |
 | `Saadc.cs` | The ADC. The stick's pots reach AIN0 and AIN1 only while JOY_PWR (P0.10) is high. The battery divider reaches AIN7 only while P0.14 is low; otherwise AIN7 sees the whole battery voltage. |
@@ -89,8 +91,10 @@ All the simulation's files are in [`firmware/sim/`](../firmware/sim/):
 - erased settings flash
 - the GPIO LATCH register, which the nRF driver reads to learn which pin woke the matrix
 
+The sleep test also hides USB power: Renode's clock model always reports it (`VBUSDETECT`), and ZMK never sleeps on USB. Renode doesn't model System OFF itself, so the test checks the pins that would wake the chip instead of waking it.
+
 Not simulated:
 - the right half and the link between the halves (Renode has no model of the nRF's Bluetooth encryption hardware); the [Bluetooth tests](ble-tests.md) cover the link
 - USB to a computer
-- power draw and sleep current
+- power draw and sleep current, and the wake from System OFF itself (the sleep test checks the pins that cause it)
 - ADC timing, oversampling and noise

@@ -37,7 +37,7 @@ Everything that has to be right for a SplitZMK half to work, what checks it befo
 | The firmware on the chip | Boot, settings, the matrix, the 5-way, the stick, the battery reading | [Renode tests](renode.md): `firmware/sim/run.sh` | Checked |
 | The halves and a computer over Bluetooth | Pairing; right-half keys and stick motion reaching the computer | [Bluetooth tests](ble-tests.md): `firmware/tests/ble/run.sh` | Checked |
 | The firmware matches the board | The firmware reads a pin the board doesn't wire | Netlist check | Checked |
-| Sleep and wake | A key doesn't wake the board from deep sleep, which starts after 30 idle minutes (`firmware/splitzmk.conf`, lines 10 to 12) | | Open: a Renode test, if Renode models the nRF52840 waking from System OFF; otherwise the hardware test |
+| Sleep and wake | A key doesn't wake the board from deep sleep, which starts after 30 idle minutes on battery (`firmware/splitzmk.conf`, lines 10 to 12) | [Renode tests](renode.md), "Sleeps On Battery With Every Key Able To Wake It": with USB power hidden, ZMK writes System OFF; every row then senses a high level with its pull-down and every column drives high, so any key raises the DETECT that wakes the chip | Checked, up to the wake itself, which Renode doesn't model. Open: the hardware test's battery run |
 | USB | Typing over USB; flashing | | Real hardware only |
 
 ## Physical fit
