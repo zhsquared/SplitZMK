@@ -490,6 +490,9 @@ pcbs:
           hotswap_3dmodel_filename: '"${SPLITZMK_3DMODELS}/kiswitch/SW_Hotswap_Kailh_Choc_V1.stp"'
           hotswap_3dmodel_xyz_rotation: [180, 0, 0]
           hotswap_3dmodel_xyz_offset: [0, 0, -1.6]
+          keycap_3dmodel_filename: '"${KIPRJMOD}/../models/choc_keycap_1u.step"'
+          keycap_3dmodel_xyz_rotation: [180, 0, 0]
+          keycap_3dmodel_xyz_offset: [0, 0, -1.6]
         adjust:
           rotate: 0
           resist: true
@@ -604,10 +607,9 @@ pcbs:
           GND: GND
           SW_A: C3
           SW_B: JOY_SW
-          # The Alps RKJXV122400R model stands in for the THB001P on the same holes;
-          # its pots sit opposite the footprint's, hence the half turn.
-          stick_3dmodel_filename: '"${SPLITZMK_3DMODELS}/alps_rkjxv122400r/rkjxv122400r/RKJXV122400R.STEP"'
-          stick_3dmodel_xyz_rotation: [0, 0, 180]
+          # SplitZMK's own models (models/make_models.sh), in the footprint's frame.
+          stick_3dmodel_filename: '"${KIPRJMOD}/../models/thb001p.step"'
+          cap_3dmodel_filename: '"${KIPRJMOD}/../models/stick_cap_10mm.step"'
       # The diode and the axis filters (1 kΩ and 1 nF each) sit on the back,
       # between the stick's pins, inside its footprint on both halves. The pots are
       # powered only during each reading, and 1 nF settles within the 40 µs sample.

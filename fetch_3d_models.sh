@@ -26,15 +26,12 @@ fetch "$kiswitch/LICENSE-MIT" kiswitch/LICENSE-MIT
 fetch https://raw.githubusercontent.com/cubiq/OPK/HEAD/export/STEP/row3_U1.step opk/row3_U1.step
 fetch https://raw.githubusercontent.com/cubiq/OPK/HEAD/LICENSE opk/LICENSE
 
-# Seeed XIAO nRF52840, Alps SSSS811101 power switch, Alps RKJXV122400R stick and
-# Alps SKRHADE010 5-way switch.
+# Seeed XIAO nRF52840, Alps SSSS811101 power switch and Alps SKRHADE010 5-way switch.
 fetch https://files.seeedstudio.com/wiki/XIAO-BLE/seeed-studio-xiao-nrf52840-3d-model.zip seeed_xiao/model.zip
 fetch https://tech.alpsalpine.com/cms.media/product_3dcad_ssss811101_en_b279396e31.zip alps_ssss811101/model.zip
-fetch https://tech.alpsalpine.com/cms.media/product_3dcad_rkjxv122400r_en_fa6e5e331f.zip alps_rkjxv122400r/model.zip
 fetch https://tech.alpsalpine.com/cms.media/product_3dcad_skrhade010_en_c7842b6cfb.zip alps_skrhade010/model.zip
-for archive in seeed_xiao alps_ssss811101 alps_rkjxv122400r alps_skrhade010; do
+for archive in seeed_xiao alps_ssss811101 alps_skrhade010; do
     (cd "$archive" && unzip -o -q model.zip)
 done
 
 echo "Models are in: $dest"
-echo "The C&K THB001P model needs a manual download from C&K (Littelfuse); the footprint uses the Alps RKJXV122400R model."

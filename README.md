@@ -56,10 +56,12 @@ npm ci --ignore-scripts
 
 Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the assembled board: switches, Kailh sockets, keycaps, the XIAO, the thumbstick, the 5-way switch, the power switch, diodes and filter parts.
 
-- **Where the models come from:** KiCad's own library (`${KICAD9_3DMODEL_DIR}`) for the diodes and 0603 parts. The rest are from their makers, through the `SPLITZMK_3DMODELS` path variable. They keep their makers' licenses, so they aren't committed.
+- **Where the models come from:** KiCad's own library (`${KICAD9_3DMODEL_DIR}`) for the diodes and 0603 parts. SplitZMK's own models, the thumbstick, its 10 mm cap and the Choc keycap, are in [`models/`](models/), drawn from their datasheets by [`models/make_models.sh`](models/make_models.sh) (FreeCAD) from the dimensions in [`models/parts.py`](models/parts.py). The rest are from their makers, through the `SPLITZMK_3DMODELS` path variable. They keep their makers' licenses, so they aren't committed.
 - **Fetching them:** [`fetch_3d_models.sh`](fetch_3d_models.sh) downloads them into a `3D models` folder beside the repository, or into `$SPLITZMK_3DMODELS` if it's set.
 - **Making KiCad find them:** point the `SPLITZMK_3DMODELS` path variable at that folder (Preferences > Configure Paths).
-- **The stick:** its model is the Alps RKJXV122400R, which uses the same holes. C&K's THB001P model needs a manual download.
+- **The stick:** C&K publishes no THB001P model we could download, so `models/thb001p.step` is drawn from its datasheet drawing (C&K THB Series datasheet, p. C-11): body, pots, push switch and shaft, upright.
+- **Reviewing in 3D:** [`kibot/review_3d.sh`](kibot/review_3d.sh) `[board]` exports a routed board with every model and opens it in FreeCAD, with each stick's cap added at full tilt, in red, toward the keycap it comes closest to. [`kibot/check_stick.sh`](kibot/check_stick.sh) measures the same tilt for several cap sizes ([verification](docs/verification.md#physical-fit)).
+- **One click in Herdr:** [`herdr/install.sh`](herdr/install.sh) installs a Herdr mod whose command palette entries (type "SplitZMK") open the 3D review, the stick check, or a board in KiCad, each in a new tab.
 
 ## Firmware
 

@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "palette": [
+    { "title": "SplitZMK: 3D review, left board", "command": "tab.new", "args": { "name": "SplitZMK 3D left", "folder": "@REPO@", "argv": ["./kibot/review_3d.sh", "splitzmk_left"] }, "words": "keyboard freecad stick cap" },
+    { "title": "SplitZMK: 3D review, right board", "command": "tab.new", "args": { "name": "SplitZMK 3D right", "folder": "@REPO@", "argv": ["./kibot/review_3d.sh", "splitzmk_right"] }, "words": "keyboard freecad stick cap" },
+    { "title": "SplitZMK: stick check, both boards", "command": "tab.new", "args": { "name": "SplitZMK stick check", "folder": "@REPO@", "argv": ["./kibot/check_stick.sh"] }, "words": "keyboard freecad collision" },
+    { "title": "SplitZMK: KiCad, left board", "command": "tab.new", "args": { "name": "SplitZMK KiCad left", "folder": "@REPO@", "argv": ["pcbnew", "pcbs/splitzmk_left_autorouted.kicad_pcb"] }, "words": "keyboard pcb" },
+    { "title": "SplitZMK: KiCad, right board", "command": "tab.new", "args": { "name": "SplitZMK KiCad right", "folder": "@REPO@", "argv": ["pcbnew", "pcbs/splitzmk_right_autorouted.kicad_pcb"] }, "words": "keyboard pcb" }
+  ]
+}

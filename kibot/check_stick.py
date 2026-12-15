@@ -1,14 +1,11 @@
 """Check that each thumbstick's cap reaches full tilt without touching a keycap.
 
 Runs inside FreeCAD, started by kibot/check_stick.sh, on a routed board's STEP export
-with every 3D model. A cylinder cap sits on the C&K THB001P's lever and tilts toward
-24 directions about its pivot; each run finds the tilt at the first keycap contact.
-The check fails when the 10 mm cap the board uses stops short of the stick's full tilt.
-Writes a Markdown report beside the inputs.
-
-Choc keycaps have no linked model, so each Choc switch gets a 17.5 x 16.5 mm block
-(the MBK keycap's size, splitkb's MBK specifications) reaching 3.5 mm above the
-switch's 8.05 mm top in kiswitch's model, a margin since no keycap height is published.
+with every 3D model. A cylinder cap of the stick cap model's height sits on the
+C&K THB001P's lever and tilts toward 24 directions about its pivot; each run finds the
+tilt at the first keycap contact. The check fails when the board's cap size stops
+short of the stick's full tilt. Dimensions come from models/parts.py, staged beside
+this file. Writes a Markdown report beside the inputs.
 """
 import math
 import os
@@ -20,21 +17,15 @@ import Import
 import Part
 from FreeCAD import Vector
 
-# C&K THB Series datasheet: lever top and pivot above the board (p. C-11, THB001P side
-# view: 19.45 mm, and 6.45 mm to the rocker's center line) and tilt (p. C-10).
-LEVER_TOP = 19.45
-PIVOT = 6.45
-FULL_TILT = 26.0
-# A plain cylinder cap: its top 1.5 mm above the lever top, its skirt 3 mm below.
-CAP_ABOVE = 1.5
-CAP_HEIGHT = 4.5
+sys.path.insert(0, os.path.dirname(os.environ['SPLITZMK_FIT_BOARD']))
+from parts import (STICK_CAP_ABOVE, STICK_CAP_DIAMETER, STICK_CAP_HEIGHT,  # noqa: E402
+                   THB_LEVER_TOP, THB_PIVOT, THB_TILT)
+
 CAPS = (10, 12, 14, 16)
-CHECKED_CAP = 10
 DIRECTIONS = range(0, 360, 15)
-# KiCad names each exported part after its model file: the OPK keycap is row3_U1.step.
-KEYCAP_LABEL = 'row3_U'
-CHOC_KEYCAP = (17.5, 16.5)
-CHOC_KEYCAP_Z = (3.0, 8.05 + 3.5)
+# KiCad names each exported part after its model's product: the OPK MX keycap is
+# row3_U1, SplitZMK's Choc keycap choc_keycap_1u (models/make_models.py).
+KEYCAP_LABELS = ('row3_U', 'choc_keycap')
 SEARCH_RADIUS = 40.0
 STEP_DEGREES = 0.25
 MAX_TILT = 40.0
@@ -53,20 +44,6 @@ def stick_centers(pcb_text):
         at = re.search(r'\(at ([-\d.]+) ([-\d.]+)', pcb_text[match.end():])
         centers.append((float(at.group(1)), -float(at.group(2))))
     return centers
-
-
-def choc_keycaps(pcb_text, top):
-    """A block for each Choc switch's keycap, in the STEP export's frame (y up)."""
-    blocks = []
-    for match in re.finditer(r'\(footprint "splitzmk:switch_choc[^"]*"', pcb_text):
-        at = re.search(r'\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', pcb_text[match.end():])
-        width, depth = CHOC_KEYCAP
-        low, high = CHOC_KEYCAP_Z
-        block = Part.makeBox(width, depth, high - low, Vector(-width / 2, -depth / 2, top + low))
-        block.rotate(Vector(0, 0, 0), Vector(0, 0, 1), float(at.group(3) or 0))
-        block.translate(Vector(float(at.group(1)), -float(at.group(2)), 0))
-        blocks.append(block)
-    return blocks
 
 
 def first_contact(cap, keycaps, pivot, phi):
@@ -103,17 +80,16 @@ def main():
     with open(base + '.kicad_pcb') as pcb:
         pcb_text = pcb.read()
     centers = stick_centers(pcb_text)
-    chocs = choc_keycaps(pcb_text, top)
     if not centers:
         raise SystemExit(f'{name}: no stick footprint found')
 
     lines = [f'# Stick check: {name}', '',
-             f'Tilt at the first keycap contact; the THB001P tilts {FULL_TILT:g}°. '
-             f'Checked: the {CHECKED_CAP} mm cap, pivot {PIVOT:g} mm above the board. '
+             f'Tilt at the first keycap contact; the THB001P tilts {THB_TILT:g}°. '
+             f'Checked: the {STICK_CAP_DIAMETER:g} mm cap, pivot {THB_PIVOT:g} mm above the board. '
              'Directions are degrees counterclockwise from rightward in KiCad\'s view.', '']
     failed = False
     for cx, cy in centers:
-        keycaps = [global_shape(o) for o in shapes if o.Label.startswith(KEYCAP_LABEL)] + chocs
+        keycaps = [global_shape(o) for o in shapes if o.Label.startswith(KEYCAP_LABELS)]
         keycaps = [s for s in keycaps
                    if math.hypot(s.BoundBox.Center.x - cx, s.BoundBox.Center.y - cy) < SEARCH_RADIUS]
         if not keycaps:
@@ -122,12 +98,12 @@ def main():
         lines += [f'Stick at ({cx:g}, {-cy:g}), {len(keycaps)} keycaps nearby.', '',
                   '| Cap | First contact |', '| --- | --- |']
         for diameter in CAPS:
-            cap = Part.makeCylinder(diameter / 2, CAP_HEIGHT,
-                                    Vector(cx, cy, top + LEVER_TOP + CAP_ABOVE - CAP_HEIGHT))
-            pivot = Vector(cx, cy, top + PIVOT)
+            cap = Part.makeCylinder(diameter / 2, STICK_CAP_HEIGHT,
+                                    Vector(cx, cy, top + THB_LEVER_TOP + STICK_CAP_ABOVE - STICK_CAP_HEIGHT))
+            pivot = Vector(cx, cy, top + THB_PIVOT)
             tilt, phi = min((first_contact(cap, compound, pivot, d), d) for d in DIRECTIONS)
             cell = f'{tilt:.1f}° (toward {phi}°)' if tilt < MAX_TILT else f'over {MAX_TILT:g}°'
-            if diameter == CHECKED_CAP and tilt < FULL_TILT:
+            if diameter == STICK_CAP_DIAMETER and tilt < THB_TILT:
                 failed = True
             lines.append(f'| {diameter} mm | {cell} |')
             print(lines[-1], flush=True)
@@ -139,4 +115,6 @@ def main():
     sys.exit(1 if failed else 0)
 
 
-main()
+# kibot/review_3d.py imports this file for its helpers.
+if __name__ == '__main__':
+    main()

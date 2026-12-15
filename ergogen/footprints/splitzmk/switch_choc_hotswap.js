@@ -16,11 +16,12 @@
 //
 // Params:
 //  from, to: nets of socket pads 1 and 2.
-//  switch_3dmodel_filename, hotswap_3dmodel_filename: default is ''
-//    the switch's and the socket's 3D models, quoted, for example
-//    '"${VAR}/model.step"'; none if empty.
+//  switch_3dmodel_filename, hotswap_3dmodel_filename, keycap_3dmodel_filename:
+//    default is ''; the switch's, the socket's and the keycap's 3D models, quoted,
+//    for example '"${VAR}/model.step"'; none if empty.
 //  switch_3dmodel_xyz_offset, switch_3dmodel_xyz_rotation,
-//  hotswap_3dmodel_xyz_offset, hotswap_3dmodel_xyz_rotation: default [0, 0, 0]
+//  hotswap_3dmodel_xyz_offset, hotswap_3dmodel_xyz_rotation,
+//  keycap_3dmodel_xyz_offset, keycap_3dmodel_xyz_rotation: default [0, 0, 0]
 //    each model's offset (mm) and rotation (degrees).
 
 module.exports = {
@@ -34,6 +35,9 @@ module.exports = {
     hotswap_3dmodel_filename: '',
     hotswap_3dmodel_xyz_offset: [0, 0, 0],
     hotswap_3dmodel_xyz_rotation: [0, 0, 0],
+    keycap_3dmodel_filename: '',
+    keycap_3dmodel_xyz_offset: [0, 0, 0],
+    keycap_3dmodel_xyz_rotation: [0, 0, 0],
   },
   body: p => {
     const model = (file, offset, rotation) => file ? `
@@ -55,7 +59,7 @@ module.exports = {
     (attr smd)
     (fp_rect (start -7.5 -7.5) (end 7.5 7.5) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
     (fp_rect (start -7.75 -7.75) (end 7.75 7.75) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
-    (fp_rect (start -5.05 -8.6) (end 10.05 -2.0) (stroke (width 0.05) (type solid)) (fill none) (layer "B.CrtYd"))${hole(0, 0, 5.05)}${hole(-5.5, 0, 1.9)}${hole(5.5, 0, 1.9)}${hole(-5, 5.15, 1.6)}${hole(0, -5.9, 3.05)}${hole(5, -3.8, 3.05)}${pad('1', -3.5, -6, p.from)}${pad('2', 8.5, -3.8, p.to)}${model(p.switch_3dmodel_filename, p.switch_3dmodel_xyz_offset, p.switch_3dmodel_xyz_rotation)}${model(p.hotswap_3dmodel_filename, p.hotswap_3dmodel_xyz_offset, p.hotswap_3dmodel_xyz_rotation)}
+    (fp_rect (start -5.05 -8.6) (end 10.05 -2.0) (stroke (width 0.05) (type solid)) (fill none) (layer "B.CrtYd"))${hole(0, 0, 5.05)}${hole(-5.5, 0, 1.9)}${hole(5.5, 0, 1.9)}${hole(-5, 5.15, 1.6)}${hole(0, -5.9, 3.05)}${hole(5, -3.8, 3.05)}${pad('1', -3.5, -6, p.from)}${pad('2', 8.5, -3.8, p.to)}${model(p.switch_3dmodel_filename, p.switch_3dmodel_xyz_offset, p.switch_3dmodel_xyz_rotation)}${model(p.hotswap_3dmodel_filename, p.hotswap_3dmodel_xyz_offset, p.hotswap_3dmodel_xyz_rotation)}${model(p.keycap_3dmodel_filename, p.keycap_3dmodel_xyz_offset, p.keycap_3dmodel_xyz_rotation)}
   )
 `
   }
