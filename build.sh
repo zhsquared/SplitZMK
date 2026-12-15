@@ -101,7 +101,9 @@ build_board() {
     run_container "$kicad_auto_image" python3 kibot/configure_jlcpcb.py "pcbs/$board.kicad_pcb"
     # Unrouted connections are expected; retain the full pre-route report.
     run_container "$kicad_auto_image" kicad-cli pcb drc --format json --severity-all -o "reports/routing/$board-unrouted.json" "pcbs/$board.kicad_pcb"
-    run_container "$kicad_auto_image" kibot/export_dsn.py -b "pcbs/$board.kicad_pcb" -o "pcbs/$board.dsn"
+    # The XIAO's antenna keep-out is a rule area, which the hole-margin
+    # normalization rejects, so Freerouting gets KiCad's own hole margins.
+    run_container "$kicad_auto_image" kibot/export_dsn.py --keep-native-npth -b "pcbs/$board.kicad_pcb" -o "pcbs/$board.dsn"
     run_container "$kicad_auto_image" kibot -b "pcbs/$board.kicad_pcb" -c kibot/default.kibot.yaml
 
     # A failed run must not reuse an earlier routing result.
