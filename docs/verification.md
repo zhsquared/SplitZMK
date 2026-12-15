@@ -1,0 +1,59 @@
+# Verification
+
+Everything that has to be right for a SplitZMK half to work, what checks it before the parts are bought, and what's still open. Simulation can't settle all of it: the [hardware test](hardware-test.md) and the first assembled board finish the job.
+
+**Checked** means a check runs today. **Open** names the check still to add.
+
+## Parts and board
+
+| What must be right | What can go wrong | Checked by | Status |
+| --- | --- | --- | --- |
+| The parts exist | A part is out of stock or no longer made | Part numbers in the [bill of materials](bom.md) | Open: check stock on LCSC when ordering |
+| The footprints match the parts | A pad in the wrong place; pin 1 or a rotation wrong | Our own footprints, drawn from each part's datasheet; KiCad's 3D view with every part's model | Partly. Open: JLCPCB's placement preview; a 1:1 printout held against the real parts |
+| JLCPCB can make the board | A trace, gap or hole below JLCPCB's limits | Design-rule check with JLCPCB's two-layer limits (`kibot/configure_jlcpcb.py`), in `./build.sh` | Checked. Open: JLCPCB's Gerber viewer at upload |
+| The board can be assembled | JLCPCB places a part rotated; the XIAO's battery and NFC pads are hard to solder through their holes | | Open: JLCPCB's parts and placement files (not made yet), then its placement preview |
+
+## Circuit
+
+| What must be right | What can go wrong | Checked by | Status |
+| --- | --- | --- | --- |
+| Every connection | A key, diode, stick pin or XIAO pin on the wrong net, or a diode turned around | [Netlist check](ergogen.md#netlist-check), in `./build.sh` and CI: `python3 kibot/check_netlist.py pcbs/splitzmk_left.kicad_pcb` | Checked |
+| Every connection routed | A net left unrouted | Routing check in `./build.sh`: `0 missing connections, 0 DRC errors` | Checked |
+
+## Electricity
+
+| What must be right | What can go wrong | Checked by | Status |
+| --- | --- | --- | --- |
+| Power | The battery bypasses the power switch; battery life too short | Netlist check: battery through the switch to the XIAO's BAT+ | Wiring checked. Open: battery life from Nordic's Online Power Profiler for Bluetooth LE, plus the pots' draw |
+| The stick's signal | The 1 kΩ and 1 nF filter hasn't settled when the ADC samples | Hand calculation for the filter; the [Renode tests](renode.md) with a modeled ADC (logic only) | Partly. Open: an ngspice simulation of the pot, the filter and the ADC's sampling |
+| NFC pins as GPIOs | NFC2's pulses (stick power) leak into NFC1 (the 5-way's row) | Renode (logic only) | Open: read INFC_LEAK in Nordic's nRF52840 Product Specification; the hardware test checks it on real XIAOs |
+| Radio | Copper behind the XIAO's antenna shortens its range | Seeed's 3D model places the chip antenna (ANT1) at the module's far end, about 1.3 mm from the board's bottom copper. A keep-out there holds tracks and vias 2 mm clear ([PR #22](https://github.com/zhsquared/SplitZMK/pull/22)) | Layout checked. Open: range on real hardware; the 5-way switch's pads sit on the top face nearby |
+
+## Firmware
+
+| What must be right | What can go wrong | Checked by | Status |
+| --- | --- | --- | --- |
+| The keymap | A wrong key, layer or hold-tap | [Keymap tests](keymap-tests.md): `firmware/tests/run.sh` | Checked |
+| The firmware on the chip | Boot, settings, the matrix, the 5-way, the stick, the battery reading | [Renode tests](renode.md): `firmware/sim/run.sh` | Checked |
+| The halves and a computer over Bluetooth | Pairing; right-half keys and stick motion reaching the computer | [Bluetooth tests](ble-tests.md): `firmware/tests/ble/run.sh` | Checked |
+| The firmware matches the board | The firmware reads a pin the board doesn't wire | Netlist check | Checked |
+| Sleep and wake | A key doesn't wake the board from deep sleep, which starts after 30 idle minutes (`firmware/splitzmk.conf`, lines 10 to 12) | | Open: a Renode test, if Renode models the nRF52840 waking from System OFF; otherwise the hardware test |
+| USB | Typing over USB; flashing | | Real hardware only |
+
+## Physical fit
+
+| What must be right | What can go wrong | Checked by | Status |
+| --- | --- | --- | --- |
+| The stick beside the keys | The stick's cap hits a keycap before the stick reaches full tilt | Checked once (2026-12-15) in FreeCAD on KiCad's 3D export: a cylinder cap on the THB001P's lever (top 19.45 mm above the board), tilted toward 24 directions about a pivot 3, 6 or 9 mm above the board | Fails. Caps of 10 to 16 mm hit the thumb keycap beside the stick (index column) at 9° to 30° of tilt, short of the THB001P's 26°; only a 10 mm cap on a 9 mm pivot clears it (0.7 mm). Open: choose the fix; measure the pivot on the real stick |
+| The 5-way's cap | The switch's stem stops 5 mm above the board, far below the keycaps | | Open: a tall cap, then the same collision check |
+| The underside | The XIAO hangs 4.55 mm below the board; room for the battery; reaching the reset button | | Open: the case design, then a 3D-printed case |
+| The hands | The layout is uncomfortable | | Open: a 1:1 printout |
+
+## Real parts
+
+| What must be right | What can go wrong | Checked by | Status |
+| --- | --- | --- | --- |
+| The stick | Its directions and speeds; the battery reading stopping it | [Hardware test](hardware-test.md), on breadboards with no PCB | Open: order the breadboard parts |
+| The 5-way | Which contact is up, left, down and right | The first assembled board (the hardware test uses stand-in buttons) | Open |
+
+Only real hardware shows the radio's range, USB, the solder joints, and how the keys and stick feel.
