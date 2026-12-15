@@ -29,7 +29,7 @@ Each half has 18 keys in 5 staggered columns. The pinky, index and inner columns
 
 SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergogen mirrors the left half to make the right. The halves connect over Bluetooth, and each takes MX switches in hot-swap sockets.
 
-Each board is single-sided. The switches, the thumbstick, an Alps SKRHADE010 5-way switch and the 5-way's five diodes sit on top. The thumbstick fits a C&K THB001P or an Alps RKJXV122400R. The hot-swap sockets, the key diodes, the power switch and the stick's axis filters sit on the bottom, with two pads for the battery leads. A Seeed XIAO nRF52840 Plus is reflowed flat onto the bottom (JLCPCB places it, since its underside pads sit between the edge pads), under the 5-way, with its USB-C port on the board's bottom edge; it hangs 4.55 mm below the board, USB-C included. The Plus has the plain XIAO's pins plus nine underside pads, six of them free for a later data link between the halves.
+Each board is single-sided. The switches, the thumbstick, an Alps SKRHADE010 5-way switch and the 5-way's five diodes sit on top. The thumbstick fits a C&K THB001P or an Alps RKJXV122400R. The hot-swap sockets, the key diodes, the power switch and the stick's axis filters sit on the bottom, with two pads for the battery leads. A Seeed XIAO nRF52840 is soldered flat to the bottom by its edge pads, under the 5-way, with its USB-C port on the board's bottom edge; it hangs 4.55 mm below the board, USB-C included.
 
 The plates and bottom tray are generated for the left hand; flip them, or mirror the tray in the slicer, for the right.
 
@@ -61,7 +61,7 @@ Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the 
 
 ## Firmware
 
-ZMK v0.3 firmware for the XIAO nRF52840 Plus is in [`firmware/`](firmware/). ZMK v0.3 has no Plus board, so it uses the plain XIAO's, `seeeduino_xiao_ble`: the Plus is electrically the same, with extra pads.
+ZMK v0.3 firmware for the XIAO nRF52840 (ZMK board `seeeduino_xiao_ble`) is in [`firmware/`](firmware/):
 
 - [`firmware/boards/shields/splitzmk/`](firmware/boards/shields/splitzmk/): the shield. It holds the key matrix, the thumbsticks, the 5-way switches, the left/right split, and battery reporting through the XIAO's divider.
 - [`firmware/splitzmk.keymap`](firmware/splitzmk.keymap): the keymap.
@@ -96,10 +96,10 @@ The keymap comes from the YMDK SZR36 Vial layout: Colemak-DH with home-row mods 
 | D2 to D5 | Rows R0 to R3 |
 | D6 to D10 | Columns C1 to C5 |
 | D0, D1 (analog AIN0, AIN1) | Joystick X and Y, each through a 1 kΩ and 1 nF filter |
-| D15 (P0.10, NFC2; underside pad) | Powers the joystick's pots, so the firmware can switch them off |
-| D14 (P0.09, NFC1; underside pad) | Row R4: the 5-way switch's common. Its five contacts reach columns C1 to C5 through diodes. |
+| NFC2 (P0.10, pad on the XIAO's underside) | Powers the joystick's pots, so the firmware can switch them off |
+| NFC1 (P0.09, pad on the XIAO's underside) | Row R4: the 5-way switch's common. Its five contacts reach columns C1 to C5 through diodes. |
 | Matrix row R3, column C3 | Joystick press (the empty spot under the middle column) |
-| BAT+ (underside pad) | Battery through the power switch |
+| BAT+ (pad on the XIAO's underside) | Battery through the power switch |
 | P0.31, P0.14 (inside the XIAO) | Battery voltage reading |
 
 ## Credits

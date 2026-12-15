@@ -1,4 +1,4 @@
-// A SplitZMK half for Renode: the XIAO nRF52840 Plus with the key matrix, the
+// A SplitZMK half for Renode: the XIAO nRF52840 with the key matrix, the
 // stick's pots and the XIAO's battery divider, on the pins the firmware uses.
 using "platforms/cpus/nrf52840.repl"
 

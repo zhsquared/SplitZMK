@@ -1,5 +1,5 @@
 :name: SplitZMK half
-:description: One SplitZMK half's firmware on a simulated XIAO nRF52840 Plus. Put this folder on the path (path add) and set $elf first.
+:description: One SplitZMK half's firmware on a simulated XIAO nRF52840. Put this folder on the path (path add) and set $elf first.
 
 include @KeyMatrix.cs
 include @Saadc.cs

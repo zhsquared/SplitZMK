@@ -24,7 +24,7 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 
 The source points are the left half, and `points.mirror` adds the right half as `mirror_` points. Every filter excludes the `mirror_` points, so outlines, plates and `splitzmk_left` use the left half only. `splitzmk_right` reuses each left footprint block through a YAML anchor with `asym: clone`, which places it on the mirrored points, and takes its outline from the `_right` outline parts, which repeat the left parts with `asym: clone`.
 
-SplitZMK's own footprints (MIT) are in [`ergogen/footprints/splitzmk/`](../ergogen/footprints/splitzmk/): the XIAO nRF52840 Plus (front or back), the thumbstick, the Alps SKRH 5-way switch, the SOD-123 diode, the Alps SSSS811101 power switch, 0603 passives, the battery pads and silkscreen text. From the [`ceoloide` submodule](../.gitmodules) it uses only the MX switch and mounting hole, both MIT; several of the submodule's other footprints are CC BY-NC-SA 4.0.
+SplitZMK's own footprints (MIT) are in [`ergogen/footprints/splitzmk/`](../ergogen/footprints/splitzmk/): the XIAO nRF52840 (front or back), the thumbstick, the Alps SKRH 5-way switch, the SOD-123 diode, the Alps SSSS811101 power switch, 0603 passives, the battery pads and silkscreen text. From the [`ceoloide` submodule](../.gitmodules) it uses only the MX switch and mounting hole, both MIT; several of the submodule's other footprints are CC BY-NC-SA 4.0.
 
 ## Local setup
 
@@ -86,7 +86,7 @@ Before routing, [`kibot/check_netlist.py`](../kibot/check_netlist.py) checks eac
 - **5-way:** each direction's keymap binding matches the way that contact points, when it's an arrow key.
 - **Stick:** each axis runs from the pot's wiper through a resistor to the ADC pin the firmware reads, with a capacitor to ground. The pots are powered from the pin the firmware switches.
 - **Power:** the battery reaches the XIAO's BAT+ through the power switch.
-- **XIAO pins:** every pin wired to another part is one the firmware uses, and D16 (the module's own battery divider) stays unconnected.
+- **XIAO pins:** every pin wired to another part is one the firmware uses.
 
 It needs only Python 3, no KiCad, and writes a report with the full key table to `reports/netlist/<board>.md`:
 
