@@ -150,7 +150,7 @@ All settings are in [`firmware/boards/shields/splitzmk/`](../firmware/boards/shi
 | An axis runs backward on both halves | In `splitzmk_left.overlay`, add `&stick_x { invert-output; };` (or `&stick_y`); in `splitzmk_right.overlay`, delete that axis's `invert-output` block. The right board's stick is turned a half turn, so its axes always run opposite to the left's. |
 | An axis runs backward on one half only | The wiring doesn't match section 4; check the X3/X1 or Y3/Y1 wires. |
 | Drifts at rest | Raise `in-deadzone` (75) for both axes in `splitzmk.dtsi`. |
-| Full tilt never reaches top speed | In `splitzmk.dtsi`, narrow `in-min` and `in-max` toward the logged `raw:` extremes. The driver keeps that range's width and centers it on the resting reading. |
+| Full tilt never reaches top speed | In `splitzmk.dtsi`, narrow `in-min` and `in-max` toward the logged `raw:` extremes. The driver keeps that range's width and centers it on the resting reading. NFC2's own drop lowers the top readings, by about 100 codes typically ([verification](verification.md#electricity), "The stick's signal"). |
 | Cursor too fast or slow | Change `out-min` and `out-max` (now -15 and 15) in `splitzmk.dtsi`; that also changes scrolling. |
 | Scrolling too fast or slow | Change `<&zip_scroll_scaler 1 40>` in `splitzmk_left.overlay`; a bigger second number scrolls slower. |
 | Stray arrows or Enter while the stick moves | NFC2's pulses reach NFC1 (row R4); record it, since the fix is a board change. |

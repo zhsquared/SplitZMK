@@ -7,6 +7,7 @@ on:
       - '.github/workflows/firmware.yml'
       - 'firmware/**'
       - 'kibot/check_netlist.py'
+      - 'kibot/sim_stick_adc.py'
 
 jobs:
   build:
@@ -26,6 +27,16 @@ jobs:
         run: |
           python3 kibot/check_netlist.py pcbs/splitzmk_left.kicad_pcb
           python3 kibot/check_netlist.py pcbs/splitzmk_right.kicad_pcb
+
+  # The stick's filter must settle within the ADC's acquisition time.
+  stick-adc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install ngspice's library
+        run: sudo apt-get update && sudo apt-get install -y libngspice0
+      - name: Simulate one stick axis from power-on to the ADC's sample
+        run: python3 kibot/sim_stick_adc.py
 
   # The keymap under simulated key presses: hold-taps, layers, mouse keys, 5-ways.
   keymap-tests:
