@@ -59,6 +59,7 @@ Why SplitZMK is the way it is: for each feature, what it is, why it's there, whi
 
 - **What:** a C&K THB001P thumbstick under the middle column, on a footprint that also takes the Alps RKJXV122400R. Both axes go to analog pins and the press to the key matrix. The left stick scrolls; the right one moves the cursor.
 - **Why:** wired for any use, so cursor, scrolling, arrow keys or gamepad are firmware choices. It sits in the space the 3-key ring and middle columns leave below them. The shared footprint keeps a second source, since Alps lists the RKJXV1224005 as not recommended for new designs. Why a stick at all: not written yet.
+- **The cap:** 10 mm across. It tilts 37° before touching a keycap, against the stick's 26° ([verification](verification.md#physical-fit)), the widest margin; 12 and 14 mm also clear, and the size can change once a cap is in hand.
 - **Others:** [xobdox](https://github.com/xqinx/xobdox) (a stick on a XIAO nRF52840 running ZMK), [Tiwaz](https://github.com/tstrube/Tiwaz) (one stick per half), [gameKey-PCB](https://github.com/andrewb435/gameKey-PCB) (a stick and a 5-way on a thumb PCB).
 - **Decided:** 2026-12-14 ([PR #8](https://github.com/zhsquared/SplitZMK/pull/8), [PR #12](https://github.com/zhsquared/SplitZMK/pull/12)).
 
