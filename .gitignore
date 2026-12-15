@@ -44,6 +44,9 @@ reports
 *.xml
 !log4j2.xml
 *.csv
+# JLCPCB's assembly files, committed beside the Gerbers
+!gerbers/*_autorouted-bom.csv
+!gerbers/*_autorouted-cpl.csv
 
 # MacOS
 .DS_Store

@@ -46,7 +46,9 @@ Tools: a soldering iron and a multimeter.
 | M2 standoffs and screws | 5 | 10 | Lengths set by the case | | Mounting holes |
 
 - **Spares:** buy about 10% extra sockets and diodes.
-- **JLCPCB assembly:** if JLCPCB places the back-side parts with LCSC numbers, they come with the PCB order; don't buy those separately. That's decided at the PCB order.
+- **JLCPCB assembly:** `./build.sh` writes each routed board's parts list and placement file beside its Gerbers (`gerbers/<board>_autorouted-bom.csv` and `-cpl.csv`). JLCPCB places the parts with LCSC numbers: on the bottom, the sockets, 19 diodes and the stick's filter; on top, the 5-way's 5 diodes. Assembling one side costs less; with the bottom only, solder the 5 top diodes by hand beside the 5-way. Parts JLCPCB places come with the order; don't buy them separately.
+- **By hand:** JLCPCB's assembly library has no 5-way (SKRHADE010), power switch (SSSS811101), stick (THB001P) or XIAO; those are soldered by hand.
+- **Ordering at JLCPCB:** upload `gerbers/<board>_autorouted.zip`, turn on PCB Assembly, then upload the `-bom.csv` and `-cpl.csv` files. Its parts check shows each part's stock, and the placement preview shows every part on the board; a part drawn turned or flipped needs a rotation fix before ordering.
 
 ## Not in the design yet
 

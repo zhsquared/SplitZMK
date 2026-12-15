@@ -86,6 +86,7 @@ build_board() {
     board=$1
     # Never leave an earlier fabrication archive or report beside a failed run.
     rm -f "gerbers/${board}_autorouted.zip" \
+        "gerbers/${board}_autorouted-bom.csv" "gerbers/${board}_autorouted-cpl.csv" \
         "docs/images/${board}_autorouted-top.png" "docs/images/${board}_autorouted-bottom.png" \
         "reports/routing/$board-autorouted.json"
     printf '\n>>>>>> Processing %s <<<<<<\n' "$board"
@@ -130,6 +131,7 @@ build_board() {
     # Old root-owned reports cannot be overwritten by the invoking user's KiCad CLI.
     rm -f "kibot/drc/${board}_autorouted-drc."*
     run_container "$kicad_auto_image" kibot -b "pcbs/${board}_autorouted.kicad_pcb" -c kibot/boards.kibot.yaml
+    run_container "$kicad_auto_image" python3 kibot/jlcpcb_files.py "pcbs/${board}_autorouted.kicad_pcb" gerbers
 }
 
 for board in $boards; do
