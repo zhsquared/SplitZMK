@@ -178,13 +178,15 @@ points:
       anchor:
         - ref: matrix_inner_top
           shift: [-0.5 ks -0.032, -0.5 kp +1.139]
+    # Where the thumb keys meet the MX keys above them: the Choc sockets leave no
+    # room for the standoff between the two thumb keys.
     screw_pcb_index_inner_lower:
       key.tags:
         - helper
         - screw
       anchor:
-        - ref: matrix_inner_lower
-          shift: [-0.5 ks, -4]
+        - ref: matrix_index_lower
+          shift: [0.5 ks, 0.5 kp + 1.7]
 
 outlines:
   _debug_points:
@@ -262,6 +264,8 @@ outlines:
       bound: true
   _keys_right:
     - {<<: *keys_part, asym: clone}
+  _plate_keys:
+    - {<<: *keys_part, where: [[key, "-thumb_key", "-/^mirror_/"]]}
   _joystick_zone:
     # 1 mm taller than the spot so it overlaps the middle column's bottom key.
     - &joystick_zone_part
@@ -358,12 +362,19 @@ outlines:
       name: _spacers
       operation: subtract
   _frontplate_outline:
-    # The keys only: the XIAO and the stick stand open in the joystick spot.
+    # The MX keys only: the XIAO and the stick stand open in the joystick spot, and
+    # the Choc thumb keys sit below the plate, held by their sockets. Their whole
+    # squares are cut, since the neighbors' bound edges reach into them.
     - what: outline
-      name: _keys
+      name: _plate_keys
       fillet: fillet_radius
     - what: outline
       name: _switch_cutouts
+      operation: subtract
+    - what: rectangle
+      where:
+        - [thumb_key, "-/^mirror_/"]
+      size: [kx, ky]
       operation: subtract
   frontplate:
     - what: outline
@@ -441,7 +452,7 @@ pcbs:
       key_switches: &key_switches
         what: *switch_footprint
         where:
-          - [key, "-/^mirror_/"]
+          - [key, "-thumb_key", "-/^mirror_/"]
         params:
           hotswap: true
           from: "{{column_net}}"
@@ -462,10 +473,38 @@ pcbs:
         adjust:
           rotate: switch_rotation
 
+      # Low-profile Kailh Choc switches on the thumb keys, so the stick's cap swings
+      # over their keycaps (kibot/check_stick.sh). The socket's pad 2 reaches 0.25 mm
+      # past the key's right edge, so the key whose right side meets the board edge or
+      # the stick turns its switch 180°; footprints aren't mirrored, so the halves differ.
+      thumb_switch_index: &thumb_switch_index
+        what: splitzmk/switch_choc_hotswap
+        where:
+          - [thumb_key, /index_lower/, "-/^mirror_/"]
+        params:
+          from: "{{column_net}}"
+          to: "{{colrow}}"
+          switch_3dmodel_filename: '"${SPLITZMK_3DMODELS}/kiswitch/SW_Kailh_Choc_V1.stp"'
+          switch_3dmodel_xyz_rotation: [180, 0, 0]
+          switch_3dmodel_xyz_offset: [0, 0, -1.6]
+          hotswap_3dmodel_filename: '"${SPLITZMK_3DMODELS}/kiswitch/SW_Hotswap_Kailh_Choc_V1.stp"'
+          hotswap_3dmodel_xyz_rotation: [180, 0, 0]
+          hotswap_3dmodel_xyz_offset: [0, 0, -1.6]
+        adjust:
+          rotate: 0
+          resist: true
+      thumb_switch_inner: &thumb_switch_inner
+        <<: *thumb_switch_index
+        where:
+          - [thumb_key, /inner_lower/, "-/^mirror_/"]
+        adjust:
+          rotate: 180
+          resist: true
+
       diodes: &diodes
         what: splitzmk/diode_sod123
         where:
-          - [/key/, "-/^mirror_/"]
+          - [/key/, "-thumb_key", "-/^mirror_/"]
         params:
           from: "{{colrow}}"
           to: "{{row_net}}"
@@ -475,6 +514,25 @@ pcbs:
           rotate: 90 + diode_rotation
           # Switch footprints are never mirrored, so the diode keeps the same side of
           # its switch on both halves instead of following the mirror.
+          resist: true
+
+      # Beside each Choc switch, on the side away from its socket's pad 2 and the
+      # screw between the thumb keys.
+      thumb_diode_index: &thumb_diode_index
+        <<: *diodes
+        where:
+          - [thumb_key, /index_lower/, "-/^mirror_/"]
+        adjust:
+          shift: [-horizontal_diode_shift, -2]
+          rotate: 90 + diode_rotation
+          resist: true
+      thumb_diode_inner: &thumb_diode_inner
+        <<: *diodes
+        where:
+          - [thumb_key, /inner_lower/, "-/^mirror_/"]
+        adjust:
+          shift: [horizontal_diode_shift, 2]
+          rotate: 90 + diode_rotation
           resist: true
 
       # On the back, so the 5-way switch can take its place on the front. The
@@ -705,7 +763,11 @@ pcbs:
     footprints:
       m2_spacers: {<<: *m2_spacers, asym: clone}
       key_switches: {<<: *key_switches, asym: clone}
+      thumb_switch_index: {<<: *thumb_switch_index, asym: clone, adjust: {rotate: 180, resist: true}}
+      thumb_switch_inner: {<<: *thumb_switch_inner, asym: clone, adjust: {rotate: 0, resist: true}}
       diodes: {<<: *diodes, asym: clone}
+      thumb_diode_index: {<<: *thumb_diode_index, asym: clone, adjust: {shift: [horizontal_diode_shift, 2], rotate: 90 + diode_rotation, resist: true}}
+      thumb_diode_inner: {<<: *thumb_diode_inner, asym: clone, adjust: {shift: [-horizontal_diode_shift, -2], rotate: 90 + diode_rotation, resist: true}}
       xiao: {<<: *xiao, asym: clone}
       battery_pads: {<<: *battery_pads, asym: clone}
       on_off_switch:

@@ -18,6 +18,8 @@ fetch() {
 kiswitch=https://raw.githubusercontent.com/kiswitch/kiswitch/HEAD
 fetch "$kiswitch/library/3dmodels/3d-library.3dshapes/SW_Cherry_MX_PCB.stp" kiswitch/SW_Cherry_MX_PCB.stp
 fetch "$kiswitch/library/3dmodels/3d-library.3dshapes/SW_Hotswap_Kailh_MX.stp" kiswitch/SW_Hotswap_Kailh_MX.stp
+fetch "$kiswitch/library/3dmodels/3d-library.3dshapes/SW_Kailh_Choc_V1.stp" kiswitch/SW_Kailh_Choc_V1.stp
+fetch "$kiswitch/library/3dmodels/3d-library.3dshapes/SW_Hotswap_Kailh_Choc_V1.stp" kiswitch/SW_Hotswap_Kailh_Choc_V1.stp
 fetch "$kiswitch/LICENSE-MIT" kiswitch/LICENSE-MIT
 
 # 1U keycap from the OPK profile (Apache 2.0).

@@ -29,7 +29,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 
 Each half has 18 keys in 5 staggered columns. The pinky, index and inner columns are 4 keys tall, and the bottom keys of the index and inner columns are the thumb keys, in line with their columns. The ring and middle columns are 3 keys tall, leaving a spot under them for a 5-way switch (under the ring column) and a thumbstick (under the middle column).
 
-SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergogen mirrors the left half to make the right. The halves connect over Bluetooth, and each takes MX switches in hot-swap sockets.
+SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergogen mirrors the left half to make the right. The halves connect over Bluetooth, and each takes MX switches in hot-swap sockets, except its two thumb keys, which take low-profile Kailh Choc switches in their own hot-swap sockets.
 
 Each board is single-sided. The switches, the thumbstick, an Alps SKRHADE010 5-way switch and the 5-way's five diodes sit on top. The thumbstick fits a C&K THB001P or an Alps RKJXV122400R. The hot-swap sockets, the key diodes, the power switch and the stick's axis filters sit on the bottom, with two pads for the battery leads. A Seeed XIAO nRF52840 is soldered flat to the bottom by its edge pads, under the 5-way, with its USB-C port on the board's bottom edge; it hangs 4.55 mm below the board, USB-C included.
 

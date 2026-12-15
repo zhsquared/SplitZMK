@@ -32,14 +32,15 @@ Why SplitZMK is the way it is: for each feature, what it is, why it's there, whi
 - **Why:** not written yet.
 - **Decided:** 2026-12-14 ([PR #5](https://github.com/zhsquared/SplitZMK/pull/5)).
 
-## Low-profile thumb keys (planned)
+## Low-profile thumb keys
 
-- **What:** the two thumb keys per half take low-profile switches and keycaps. Every other key stays MX, including the pinky's bottom key.
+- **What:** the two thumb keys per half take low-profile Kailh Choc switches in hot-swap sockets, with no switch plate over them. Every other key stays MX, including the pinky's bottom key. The socket and footprint take Choc v1 and v2, and Choc-compatible switches such as Lofree's.
 - **Why:**
-  - **The stick.** A model thumb cap on the stick hits the MX thumb keycap beside it before the stick reaches full tilt ([verification](verification.md#physical-fit)). Lower thumb keycaps should let the cap swing over them; the same check confirms it once the parts are modeled.
+  - **The stick.** An MX keycap on the thumb key beside the stick stops a model thumb cap well short of the stick's full tilt. The Choc keycap sits low enough for the cap to swing over it; the closest keycap is now the MX key above the stick ([verification](verification.md#physical-fit)).
   - **Comfort.** A judgment call, as it is for others. Dygma gives three reasons for its own mix of heights: two heights prevent accidental presses, the keys can be pressed independently, and "precision and comfort". No study found shows that low-profile thumb keys are healthier.
+- **Why Choc:** it's the most common low-profile switch family on DIY boards, and the one Dygma mixes with MX. The choice can change when switches are picked.
 - **Others:** the Dygma Defy and Raise use MX switches for most keys and low-profile Kailh Choc switches on the lower thumb row ([Dygma, "Why mix MX and low-profile switches?"](https://dygma.com/blogs/product-development/10-questionable-design-decisions-in-our-keyboards)). [Bloq](https://github.com/kunsteak/Bloq) puts its thumb keys on a lower, separate PCB so it can be used tilted at 45°.
-- **Decided:** 2026-12-15.
+- **Decided:** 2026-12-15 ([PR #25](https://github.com/zhsquared/SplitZMK/pull/25)).
 
 ## Bluetooth, with no cable between the halves
 

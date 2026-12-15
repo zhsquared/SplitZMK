@@ -30,9 +30,12 @@ Tools: a soldering iron and a multimeter.
 | Switch plate (FR-4, 1.6 mm) | 1 | 2 | `frontplate` | | Top |
 | Backplate (FR-4, 1.0 mm) | 1 | 2 | `backplate` | | Bottom |
 | Seeed XIAO nRF52840, no headers | 1 | 2 | Seeed [102010448](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010448/16652893) | | Back, soldered flat by its edge pads; its battery and NFC pads solder through holes from the top |
-| Key switch, MX, 3-pin or 5-pin | 18 | 36 | Your choice | | Top |
-| Keycap, MX, 1U | 18 | 36 | Your choice | | Top |
-| Hotswap socket, Kailh MX | 18 | 36 | Kailh CPG151101S11 | [C2803348](https://www.lcsc.com/product-detail/C2803348.html) | Back |
+| Key switch, MX, 3-pin or 5-pin | 16 | 32 | Your choice | | Top |
+| Keycap, MX, 1U | 16 | 32 | Your choice | | Top |
+| Hotswap socket, Kailh MX | 16 | 32 | Kailh CPG151101S11 | [C2803348](https://www.lcsc.com/product-detail/C2803348.html) | Back |
+| Key switch, Kailh Choc v1 (or v2) | 2 | 4 | Your choice | | Top, the thumb keys |
+| Keycap, Choc v1, 1U (17.5 x 16.5 mm, such as MBK) | 2 | 4 | Your choice | | Top, the thumb keys |
+| Hotswap socket, Kailh Choc | 2 | 4 | Kailh CPG135001S30 | [C5333465](https://www.lcsc.com/product-detail/C5333465.html) | Back, the thumb keys |
 | Diode, 1N4148W, SOD-123 | 24 | 48 | 1N4148W | [C81598](https://www.lcsc.com/product-detail/C81598.html) | Back: 18 keys and the stick press. Top: the 5-way's 5 contacts |
 | Thumbstick | 1 | 2 | C&K [THB001P](https://www.digikey.com/en/products/detail/c-k/THB001P/11687191); the Alps RKJXV122400R fits the same holes | | Top |
 | Resistor, 1 kΩ, 0603 | 2 | 4 | UNI-ROYAL 0603WAF1001T5E | [C21190](https://www.lcsc.com/product-detail/C21190.html) | Back, stick filter |

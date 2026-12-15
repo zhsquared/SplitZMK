@@ -19,7 +19,7 @@ function _bottom_case_outer_outline_extrude_1_outline_fn(){
 
 
 function _screws_extrude_1_outline_fn(){
-    return CAG.circle({"center":[166.5,-101.625],"radius":1.1})
+    return CAG.circle({"center":[166.5,-84.05],"radius":1.1})
 .union(
     CAG.circle({"center":[166.468,-48.986],"radius":1.1})
 ).union(
