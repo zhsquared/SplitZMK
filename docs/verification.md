@@ -24,7 +24,7 @@ Everything that has to be right for a SplitZMK half to work, what checks it befo
 
 | What must be right | What can go wrong | Checked by | Status |
 | --- | --- | --- | --- |
-| Power | The battery bypasses the power switch; battery life too short | Netlist check: battery through the switch to the XIAO's BAT+ | Wiring checked. Open: battery life from Nordic's Online Power Profiler for Bluetooth LE, plus the pots' draw |
+| Power | The battery bypasses the power switch; battery life too short | Netlist check: battery through the switch to the XIAO's BAT+. [Battery life](battery-life.md): ZMK's own power model plus the XIAO's standby and the stick's polling | Wiring checked. Estimated: the left half 14 days on 110 mAh and 25 on 200 mAh, half the time asleep; the right half months. Open: a measurement on the first board |
 | The stick's signal | The 1 kΩ and 1 nF filter hasn't settled when the ADC samples | Hand calculation for the filter; the [Renode tests](renode.md) with a modeled ADC (logic only) | Partly. Open: an ngspice simulation of the pot, the filter and the ADC's sampling |
 | NFC pins as GPIOs | NFC2's pulses (stick power) leak into NFC1 (the 5-way's row) | Renode (logic only) | Open: read INFC_LEAK in Nordic's nRF52840 Product Specification; the hardware test checks it on real XIAOs |
 | Radio | Copper behind the XIAO's antenna shortens its range | Seeed's 3D model places the chip antenna (ANT1) at the module's far end, about 1.3 mm from the board's bottom copper. A keep-out there holds tracks and vias 2 mm clear ([PR #22](https://github.com/zhsquared/SplitZMK/pull/22)) | Layout checked. Open: range on real hardware; the 5-way switch's pads sit on the top face nearby |
