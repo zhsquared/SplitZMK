@@ -27,7 +27,7 @@ Everything that has to be right for a SplitZMK half to work, what checks it befo
 | Power | The battery bypasses the power switch; battery life too short | Netlist check: battery through the switch to the XIAO's BAT+ | Wiring checked. Open: battery life from Nordic's Online Power Profiler for Bluetooth LE, plus the pots' draw |
 | The stick's signal | The 1 kΩ and 1 nF filter hasn't settled when the ADC samples | Hand calculation for the filter; the [Renode tests](renode.md) with a modeled ADC (logic only) | Partly. Open: an ngspice simulation of the pot, the filter and the ADC's sampling |
 | NFC pins as GPIOs | NFC2's pulses (stick power) leak into NFC1 (the 5-way's row) | Renode (logic only) | Open: read INFC_LEAK in Nordic's nRF52840 Product Specification; the hardware test checks it on real XIAOs |
-| Radio | Copper under the XIAO's antenna shortens its range | | Open: find the antenna in Seeed's XIAO board files and keep traces out from under it. Range itself needs real hardware |
+| Radio | Copper behind the XIAO's antenna shortens its range | Seeed's 3D model places the chip antenna (ANT1) at the module's far end, about 1.3 mm from the board's bottom copper. A keep-out there holds tracks and vias 2 mm clear ([PR #22](https://github.com/zhsquared/SplitZMK/pull/22)) | Layout checked. Open: range on real hardware; the 5-way switch's pads sit on the top face nearby |
 
 ## Firmware
 
@@ -44,7 +44,7 @@ Everything that has to be right for a SplitZMK half to work, what checks it befo
 
 | What must be right | What can go wrong | Checked by | Status |
 | --- | --- | --- | --- |
-| The stick beside the keys | The stick's cap hits the inner thumb keycap at full tilt (about 1 mm of overlap, estimated from the 3D models) | KiCad's 3D view | Open: a collision check in FreeCAD on KiCad's 3D export |
+| The stick beside the keys | The stick's cap hits a keycap before the stick reaches full tilt | Checked once (2026-12-15) in FreeCAD on KiCad's 3D export: a cylinder cap on the THB001P's lever (top 19.45 mm above the board), tilted toward 24 directions about a pivot 3, 6 or 9 mm above the board | Fails. Caps of 10 to 16 mm hit the thumb keycap beside the stick (index column) at 9° to 30° of tilt, short of the THB001P's 26°; only a 10 mm cap on a 9 mm pivot clears it (0.7 mm). Open: choose the fix; measure the pivot on the real stick |
 | The 5-way's cap | The switch's stem stops 5 mm above the board, far below the keycaps | | Open: a tall cap, then the same collision check |
 | The underside | The XIAO hangs 4.55 mm below the board; room for the battery; reaching the reset button | | Open: the case design, then a 3D-printed case |
 | The hands | The layout is uncomfortable | | Open: a 1:1 printout |
