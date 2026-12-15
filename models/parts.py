@@ -20,11 +20,17 @@ THB_SWITCH_REACH = 11.6
 # the body's.
 THB_SWITCH_TOP = 6.0
 
-# The stick cap: a plain cylinder whose top sits 1.5 mm above the lever top, its
-# skirt 3 mm below, with a bore for the shaft.
+# The stick cap: a cylinder whose top sits 1.5 mm above the lever top, its skirt
+# 3 mm below, with a bore for the shaft and a shallow dish for the thumb.
 STICK_CAP_DIAMETER = 10.0
 STICK_CAP_ABOVE = 1.5
 STICK_CAP_HEIGHT = 4.5
+STICK_CAP_DISH_DEPTH = 0.6
+STICK_CAP_DISH_SPAN = 8.0
+STICK_CAP_EDGE_FILLET = 0.5
+# FDM printers print holes small, so the printable caps come with the bore widened
+# by each of these (diameter and width across flats); the one that grips is kept.
+STICK_CAP_PRINT_CLEARANCES = (0.1, 0.2, 0.3)
 
 # A Choc keycap's footprint is the MBK size (splitkb, MBK specifications). No height
 # is published, so the block reaches 3.5 mm above the switch's top (8.05 mm in
