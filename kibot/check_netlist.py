@@ -15,17 +15,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# The XIAO nRF52840 Plus footprint's pad numbers (ergogen/footprints/splitzmk/
-# mcu_xiao_nrf52840_plus.js) and the GPIO behind each pin, from Zephyr's
-# seeed_xiao_connector.dtsi and seeed_xiao_plus_connector.dtsi.
+# The XIAO nRF52840 footprint's pad numbers (ergogen/footprints/splitzmk/
+# mcu_xiao_nrf52840.js) and the GPIO behind each pin, from Zephyr's
+# seeed_xiao_connector.dtsi and Seeed's back pinout for the NFC pads.
 XIAO_PADS = {str(n + 1): f'D{n}' for n in range(11)}
-XIAO_PADS.update({'12': '3V3', '13': 'GND', '14': 'VUSB', '28': 'BAT+', '29': 'BAT-'})
-XIAO_PADS.update({str(n + 4): f'D{n}' for n in range(11, 20)})
+XIAO_PADS.update({'12': '3V3', '13': 'GND', '14': 'VUSB', '15': 'BAT-', '16': 'BAT+',
+                  '17': 'NFC1', '18': 'NFC2'})
+XIAO_PAD = {name: pad for pad, name in XIAO_PADS.items()}
 XIAO_GPIO = {
     'D0': 'P0.02', 'D1': 'P0.03', 'D2': 'P0.28', 'D3': 'P0.29', 'D4': 'P0.04',
     'D5': 'P0.05', 'D6': 'P1.11', 'D7': 'P1.12', 'D8': 'P1.13', 'D9': 'P1.14',
-    'D10': 'P1.15', 'D11': 'P0.15', 'D12': 'P0.19', 'D13': 'P1.01', 'D14': 'P0.09',
-    'D15': 'P0.10', 'D16': 'P0.31', 'D17': 'P1.03', 'D18': 'P1.05', 'D19': 'P1.07',
+    'D10': 'P1.15', 'NFC1': 'P0.09', 'NFC2': 'P0.10',
 }
 SAADC_AIN = {'P0.02': 0, 'P0.03': 1, 'P0.04': 2, 'P0.05': 3,
              'P0.28': 4, 'P0.29': 5, 'P0.30': 6, 'P0.31': 7}
@@ -158,7 +158,7 @@ def check(board_path, firmware_dir):
         return [f'expected one XIAO footprint, found {len(mcus)}'], {}
     mcu = mcus[0]
     gpio_net = {to_gpio(XIAO_PADS[pad]): net for pad, net in mcu.pads.items() if pad in XIAO_PADS}
-    ground = mcu.net('13')
+    ground = mcu.net(XIAO_PAD['GND'])
 
     def nets_for(gpios, what):
         found = []
@@ -279,9 +279,10 @@ def check(board_path, firmware_dir):
     switches = [fp for fp in footprints if 'power_switch' in fp.lib]
     if len(battery) == 1 and len(switches) == 1:
         common, thrown = switches[0].net('2'), switches[0].net('3')
-        if common != mcu.net('28') or thrown != battery[0].net('1'):
-            problems.append(f'power: battery + ({battery[0].net("1")}) should reach XIAO BAT+ ({mcu.net("28")}) through the power switch')
-        if battery[0].net('2') != ground or mcu.net('29') != ground:
+        bat_p = mcu.net(XIAO_PAD['BAT+'])
+        if common != bat_p or thrown != battery[0].net('1'):
+            problems.append(f'power: battery + ({battery[0].net("1")}) should reach XIAO BAT+ ({bat_p}) through the power switch')
+        if battery[0].net('2') != ground or mcu.net(XIAO_PAD['BAT-']) != ground:
             problems.append('power: battery - and XIAO BAT- must be on ground')
     else:
         problems.append(f'power: expected one battery footprint and one power switch, found {len(battery)} and {len(switches)}')
@@ -296,8 +297,6 @@ def check(board_path, firmware_dir):
         gpio = XIAO_GPIO.get(name, '')
         if gpio and others and gpio not in used:
             problems.append(f'XIAO {name} ({gpio}) is wired to {", ".join(others)} but the firmware never uses it')
-        if name == 'D16' and others:
-            problems.append('XIAO D16 is P0.31, the module\'s own battery divider; leave it unconnected')
         pin_rows.append((name, gpio, net or '-', ', '.join(others) or '-'))
 
     report = {'board': stem, 'half': half, 'elements': elements, 'stick': stick_rows, 'pins': pin_rows}

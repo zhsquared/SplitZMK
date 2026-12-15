@@ -4,7 +4,7 @@ This page lists the parts for the breadboard test in [hardware-test.md](hardware
 
 ## Breadboard test
 
-Order these first. The test runs the real firmware on two plain XIAOs before any PCB is ordered; the boards use the XIAO Plus, which runs the same firmware.
+Order these first. The test runs the real firmware on two XIAOs before any PCB is ordered.
 
 | Part | Qty | Part number | Notes |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Tools: a soldering iron and a multimeter.
 | PCB | 1 | 2 | `splitzmk_left`, `splitzmk_right` (JLCPCB, 5 minimum per design) | | |
 | Switch plate (FR-4, 1.6 mm) | 1 | 2 | `frontplate` | | Top |
 | Backplate (FR-4, 1.0 mm) | 1 | 2 | `backplate` | | Bottom |
-| Seeed XIAO nRF52840 Plus | 1 | 2 | Seeed 102010672 | [C48405120](https://www.lcsc.com/product-detail/C48405120.html) | Back, reflowed by JLCPCB: its underside pads sit between the edge pads, too close to hand-solder |
+| Seeed XIAO nRF52840, no headers | 1 | 2 | Seeed [102010448](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010448/16652893) | | Back, soldered flat by its edge pads; its battery and NFC pads solder through holes from the top |
 | Key switch, MX, 3-pin or 5-pin | 18 | 36 | Your choice | | Top |
 | Keycap, MX, 1U | 18 | 36 | Your choice | | Top |
 | Hotswap socket, Kailh MX | 18 | 36 | Kailh CPG151101S11 | [C2803348](https://www.lcsc.com/product-detail/C2803348.html) | Back |

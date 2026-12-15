@@ -1,5 +1,5 @@
 *** Comments ***
-The left half's real firmware on a simulated XIAO nRF52840 Plus (splitzmk.resc).
+The left half's real firmware on a simulated XIAO nRF52840 (splitzmk.resc).
 Keys are pressed through the key matrix model, and the stick and battery are set
 through the ADC model. Expected values are worked out by hand in
 docs/renode.md.
