@@ -1,4 +1,27 @@
+// Ergogen's kicad8 template (MIT, Copyright (c) 2018 Bán Dénes) with two inner
+// copper layers, both filled with GND, so every outer-layer trace runs over ground.
 const m = require('makerjs')
+
+// KiCad clips a zone's fill to Edge.Cuts, so a rectangle around the outline is enough.
+const plane_zone = (net_text, outline_text) => {
+    const gnd = net_text.match(/\(net (\d+) "GND"\)/)
+    const xs = [], ys = []
+    for (const line of outline_text.split('\n').filter(l => l.includes('(layer Edge.Cuts)'))) {
+        for (const [, x, y] of line.matchAll(/\((?:start|mid|end|center) (-?[\d.]+) (-?[\d.]+)\)/g)) {
+            xs.push(Number(x))
+            ys.push(Number(y))
+        }
+    }
+    if (!gnd || !xs.length) return ''
+    const margin = 2
+    const [x1, x2] = [Math.min(...xs) - margin, Math.max(...xs) + margin]
+    const [y1, y2] = [Math.min(...ys) - margin, Math.max(...ys) + margin]
+    return `
+  (zone (net ${gnd[1]}) (net_name "GND") (layers "In1.Cu" "In2.Cu") (name "ground_planes") (hatch edge 0.5)
+    (connect_pads (clearance 0.2)) (min_thickness 0.2) (filled_areas_thickness no)
+    (fill (thermal_gap 0.3) (thermal_bridge_width 0.3))
+    (polygon (pts (xy ${x1} ${y1}) (xy ${x2} ${y1}) (xy ${x2} ${y2}) (xy ${x1} ${y2}))))`
+}
 const version = require('../../package.json').version
 
 module.exports = {
@@ -61,6 +84,8 @@ module.exports = {
 
   (layers
     (0 "F.Cu" signal)
+    (1 "In1.Cu" power)
+    (2 "In2.Cu" power)
     (31 "B.Cu" signal)
     (32 "B.Adhes" user "B.Adhesive")
     (33 "F.Adhes" user "F.Adhesive")
@@ -128,6 +153,7 @@ module.exports = {
 
   ${footprint_text}
   ${outline_text}
+  ${plane_zone(net_text, outline_text)}
 
 )
 

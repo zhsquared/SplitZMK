@@ -509,7 +509,7 @@ pcbs:
   # Single-sided boards: switches and the XIAO on the top face; hotswap sockets and
   # SMD parts on the bottom, so JLCPCB assembles one side.
   splitzmk_left:
-    template: kicad8
+    template: splitzmk_4layer
     outlines:
       main:
         outline: _pcb_outline
@@ -847,7 +847,7 @@ pcbs:
   # The same parts on the mirrored points. Footprints keep their own orientation,
   # so the side-actuated power switch turns to face the right board's outer edge.
   splitzmk_right:
-    template: kicad8
+    template: splitzmk_4layer
     outlines:
       main:
         outline: _pcb_outline_right
