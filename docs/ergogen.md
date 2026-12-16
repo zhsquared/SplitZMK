@@ -17,14 +17,14 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 | `meta` | Board name, revision, switch footprint, and active switch preset |
 | `presets` | MX switch dimensions and the component offsets that depend on the switch |
 | `units` | Shared dimensions, trace widths, mounting hardware, and case parameters |
-| `points` | Key matrix (its lower row holds the thumb keys), the joystick spot with the stick, XIAO and 5-way positions, screw positions, and the mirror that makes the right half |
+| `points` | Key matrix (its lower row holds the thumb keys), the joystick spot with the stick, module and 5-way positions, screw positions, and the mirror that makes the right half |
 | `outlines` | PCB perimeter, switch cutouts, plates, mounting holes, and case profiles |
 | `pcbs` | Footprints, pin assignments, and the board definitions |
 | `cases` | Extrusions and cutouts for the trays, one per half |
 
 The source points are the left half, and `points.mirror` adds the right half as `mirror_` points. Every filter excludes the `mirror_` points, so outlines, plates and `splitzmk_left` use the left half only. `splitzmk_right` reuses each left footprint block through a YAML anchor with `asym: clone`, which places it on the mirrored points, and takes its outline from the `_right` outline parts, which repeat the left parts with `asym: clone`.
 
-SplitZMK's own footprints (MIT) are in [`ergogen/footprints/splitzmk/`](../ergogen/footprints/splitzmk/): the XIAO nRF52840 (front or back, with a keep-out that holds tracks and vias 2 mm clear of the copper behind its chip antenna), the thumbstick, the Kailh Choc hot-swap switch for the thumb keys (after the MIT keyswitch-kicad-library's Choc footprint), the Alps SKRH 5-way switch, the SOD-123 diode, the Alps SSSS811101 power switch, 0603 passives, the battery pads and silkscreen text. From the [`ceoloide` submodule](../.gitmodules) it uses only the MX switch and mounting hole, both MIT; several of the submodule's other footprints are CC BY-NC-SA 4.0.
+SplitZMK's own footprints (MIT) are in [`ergogen/footprints/splitzmk/`](../ergogen/footprints/splitzmk/): the Ebyte E73 module (with a keep-out on every layer under its antenna end), the BQ24075 charger, the MAX17048 fuel gauge, the 32.768 kHz crystal, Molex Pico-EZmate headers, Tag-Connect TC2030 pads, the Panasonic EVQPUC reset button, reverse-mount 1206 LEDs, SOT-23 parts, the thumbstick, the Kailh Choc hot-swap switch for the thumb keys (after the MIT keyswitch-kicad-library's Choc footprint), the Alps SKRH 5-way switch, the SOD-123 diode, the Alps SSSS811101 power switch, 0402 and 0603 passives, and silkscreen text. Each one's source drawing is named in its header. From the [`ceoloide` submodule](../.gitmodules) it uses only the MX switch and mounting hole, both MIT; several of the submodule's other footprints are CC BY-NC-SA 4.0.
 
 ## Local setup
 
@@ -85,8 +85,9 @@ Before routing, [`kibot/check_netlist.py`](../kibot/check_netlist.py) checks eac
 - **Matrix:** every key switch, the stick's press and each 5-way contact reaches exactly one firmware column and one firmware row, through its own diode pointing from the column toward the row. Each lands on a transform position, and the keymap's order matches where the keys physically sit.
 - **5-way:** each direction's keymap binding matches the way that contact points, when it's an arrow key.
 - **Stick:** each axis runs from the pot's wiper through a resistor to the ADC pin the firmware reads, with a capacitor to ground. The pots are powered from the pin the firmware switches.
-- **Power:** the battery reaches the XIAO's BAT+ through the power switch.
-- **XIAO pins:** every pin wired to another part is one the firmware uses.
+- **LEDs and fuel gauge:** each status LED's firmware pin reaches its anode through a resistor, and the gauge's I2C pins are the firmware's.
+- **Power:** the daughterboard header's pins, the charger's supply and its set resistors' values (`CHARGER_RESISTORS`, from the [design rationale](rationale.md#charger)), the battery's polarity MOSFET, the power switch on SYSOFF with the MOSFET that holds it low on USB, the DC-DC inductor, the crystal, the SWD pads, the reset button and the charging LED.
+- **Module pins:** every GPIO wired to another part is one the firmware uses.
 
 It needs only Python 3, no KiCad, and writes a report with the full key table to `reports/netlist/<board>.md`:
 
