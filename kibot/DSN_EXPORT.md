@@ -68,20 +68,27 @@ in the sibling `ergogen-docker` repository; it includes the neck-width-floor fix
 from [Freerouting PR #979](https://github.com/freerouting/freerouting/pull/979).
 
 For two-layer, 1 oz FR-4, [JLCPCB lists a 0.10 mm minimum trace width and spacing](https://jlcpcb.com/help/article/jlcpcb-copper-weight)
-(checked 2026-10-19). The temporary build default is
-`FREEROUTING_NECKDOWN=false`, passing
-`--router.automatic_neckdown=false --router.neck_width_um=0`.
-To enable automatic neckdown and whole-connection retries with a 100 µm floor:
+(checked 2026-10-19). The build default is `FREEROUTING_NECKDOWN=true`, passing
+`--router.automatic_neckdown=true --router.neck_width_um=100`, and fanout is on
+(`--router.fanout.enabled=true`, matching the rules file), with up to 100 passes.
+Around the E73 module and the charger's 0.5 mm pitch pads, the router left 7 to
+12 connections per half without them, looping at 25 passes. With them the left
+half routes, and the right half, whose module pins face away from the parts
+they reach, still left 3 to 5. `build.sh` therefore exports In2.Cu as a signal
+layer (`export_dsn.py --routing-layer In2.Cu`, and an In2.Cu layer rule and via
+shapes in the rules file): offered that layer, Freerouting completes both halves,
+the same result on repeated runs (2026-12-16), and puts no tracks on it.
+`import_ses.py` fails a board with any track on an inner layer, so both stay
+solid ground. To route without neckdown:
 
 ```sh
-FREEROUTING_NECKDOWN=true ./build.sh splitzmk_left
+FREEROUTING_NECKDOWN=false ./build.sh splitzmk_left
 ```
 
-This passes `--router.automatic_neckdown=true --router.neck_width_um=100`.
+This passes `--router.automatic_neckdown=false --router.neck_width_um=0`.
 Power routes still need review against their nominal widths and current requirements.
-The precision exporter and post-route KiCad checks apply in both modes. Fanout
-is explicitly disabled, matching the rules file, and the optimizer uses one
-worker. Each routing job has a 20-minute limit; override it with
+The precision exporter and post-route KiCad checks apply in both modes, and the
+optimizer uses one worker. Each routing job has a 20-minute limit; override it with
 `FREEROUTING_JOB_TIMEOUT=HH:MM:SS`. A timeout can retain a routing result, so the
 post-import connectivity and DRC checks still determine whether fabrication
 outputs are produced. Autorouted top and bottom previews are rendered before

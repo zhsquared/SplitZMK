@@ -89,7 +89,8 @@ if 'kibot/routing_status.py' in args:
             for call in routing_calls:
                 self.assertIn(expected_image + ' java ', call)
                 self.assertIn('-jar /opt/freerouting.jar', call)
-                self.assertIn('--router.fanout.enabled=false', call)
+                self.assertIn('--router.fanout.enabled=true', call)
+                self.assertIn('--router.autorouter.max_passes=100', call)
                 self.assertIn('--router.optimizer.max_threads=1', call)
                 self.assertIn('--router.job_timeout=00:20:00', call)
                 self.assertIn(f'--router.automatic_neckdown={neckdown}', call)

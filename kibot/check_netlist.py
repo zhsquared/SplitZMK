@@ -3,9 +3,10 @@
 
 Walks the board's nets the way current flows: every switch must reach one firmware
 column and one firmware row through a diode pointing from the column toward the
-row, land on a transform position in physical order, and the stick, power and
-XIAO pins must match the firmware. Uses only the standard library, so it runs
-without KiCad. Writes a Markdown report and exits 1 when it finds a problem.
+row, land on a transform position in physical order, the stick, LED and fuel gauge
+pins must match the firmware, and the power path must follow docs/rationale.md.
+Uses only the standard library, so it runs without KiCad. Writes a Markdown report
+and exits 1 when it finds a problem.
 """
 import argparse
 import math
@@ -15,18 +16,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# The XIAO nRF52840 footprint's pad numbers (ergogen/footprints/splitzmk/
-# mcu_xiao_nrf52840.js) and the GPIO behind each pin, from Zephyr's
-# seeed_xiao_connector.dtsi and Seeed's back pinout for the NFC pads.
-XIAO_PADS = {str(n + 1): f'D{n}' for n in range(11)}
-XIAO_PADS.update({'12': '3V3', '13': 'GND', '14': 'VUSB', '15': 'BAT-', '16': 'BAT+',
-                  '17': 'NFC1', '18': 'NFC2'})
-XIAO_PAD = {name: pad for pad, name in XIAO_PADS.items()}
-XIAO_GPIO = {
-    'D0': 'P0.02', 'D1': 'P0.03', 'D2': 'P0.28', 'D3': 'P0.29', 'D4': 'P0.04',
-    'D5': 'P0.05', 'D6': 'P1.11', 'D7': 'P1.12', 'D8': 'P1.13', 'D9': 'P1.14',
-    'D10': 'P1.15', 'NFC1': 'P0.09', 'NFC2': 'P0.10',
-}
+# The E73 module footprint's pad numbers (ergogen/footprints/splitzmk/
+# mcu_e73_nrf52840.js), from Ebyte's pin table.
+MODULE_PADS = {str(pad): name for pad, name in enumerate([
+    'P1.11', 'P1.10', 'P0.03', 'P0.28', 'GND', 'P1.13', 'P0.02', 'P0.29', 'P0.31', 'P0.30',
+    'XL1', 'P0.26', 'XL2', 'P0.06', 'P0.05', 'P0.08', 'P1.09', 'P0.04', 'VDD', 'P0.12',
+    'GND', 'P0.07', 'VDDH', 'GND', 'DCCH', 'RESET', 'VBUS', 'P0.15', 'D-', 'P0.17', 'D+',
+    'P0.20', 'P0.13', 'P0.22', 'P0.24', 'P1.00', 'SWDIO', 'P1.02', 'SWDCLK', 'P1.04',
+    'P0.09', 'P1.06', 'P0.10'], start=1)}
+MODULE_PAD = {name: pad for pad, name in MODULE_PADS.items()}
+# The BQ24075's pins by pad (ergogen/footprints/splitzmk/charger_bq24075.js); 17 is
+# the exposed pad.
+CHARGER_PADS = dict(zip(map(str, range(1, 18)), [
+    'TS', 'BAT', 'BAT', 'CE', 'EN2', 'EN1', 'PGOOD', 'VSS', 'CHG', 'OUT', 'OUT', 'ILIM',
+    'IN', 'TMR', 'SYSOFF', 'ISET', 'VSS']))
+CHARGER_PAD = {name: pad for pad, name in CHARGER_PADS.items()}
+# The charger's set resistors, each to ground: docs/rationale.md, "Charger".
+CHARGER_RESISTORS = {'ISET': '3.9k', 'ILIM': '1.5k', 'TMR': '47k', 'TS': '10k'}
 SAADC_AIN = {'P0.02': 0, 'P0.03': 1, 'P0.04': 2, 'P0.05': 3,
              'P0.28': 4, 'P0.29': 5, 'P0.30': 6, 'P0.31': 7}
 # Alps SKRH catalog, "Dimensions" and "Circuit Diagram": each direction points at
@@ -88,12 +94,8 @@ def load_board(path):
     return [Footprint(node) for node in children(board, 'footprint')]
 
 
-def gpio_name(kind, number):
-    return f'D{number}' if kind == 'xiao_d' else f'P{kind[-1]}.{int(number):02d}'
-
-
-def to_gpio(pin):
-    return XIAO_GPIO.get(pin, pin)
+def gpio_name(port, number):
+    return f'P{port}.{int(number):02d}'
 
 
 def block(text, start, end=';'):
@@ -102,12 +104,13 @@ def block(text, start, end=';'):
 
 
 def load_firmware(firmware, half):
-    shield = Path(firmware) / 'boards/shields/splitzmk'
-    dtsi = (shield / 'splitzmk.dtsi').read_text()
-    transform = (shield / 'splitzmk-transform.dtsi').read_text()
-    overlay = (shield / f'splitzmk_{half}.overlay').read_text()
+    board = Path(firmware) / 'boards/arm/splitzmk'
+    dtsi = (board / 'splitzmk.dtsi').read_text()
+    pinctrl = (board / 'splitzmk-pinctrl.dtsi').read_text()
+    transform = (Path(firmware) / 'boards/shields/splitzmk/splitzmk-transform.dtsi').read_text()
+    overlay = (board / f'splitzmk_{half}.dts').read_text()
     keymap = (Path(firmware) / 'splitzmk.keymap').read_text()
-    pins = lambda text: [to_gpio(gpio_name(k, n)) for k, n in re.findall(r'<&(xiao_d|gpio0|gpio1)\s+(\d+)', text)]
+    pins = lambda text: [gpio_name(port, n) for port, n in re.findall(r'<&gpio(\d)\s+(\d+)', text)]
     offset = re.search(r'col-offset\s*=\s*<(\d+)>', overlay)
     # The first layer after the keymap's compatible line is the base layer.
     start = keymap.index('bindings = <', keymap.index('compatible = "zmk,keymap"')) + len('bindings = <')
@@ -127,6 +130,10 @@ def load_firmware(firmware, half):
         'col_offset': int(offset.group(1)) if offset else 0,
         'bindings': bindings,
         'stick': stick,
+        'leds': {color: gpio_name(port, n) for color, port, n in
+                 re.findall(r'led_(\w+): \w+ \{\s*gpios = <&gpio(\d) (\d+)', dtsi)},
+        'i2c': {line: gpio_name(port, n) for line, port, n in
+                re.findall(r'TWIM_(SDA|SCL), (\d), (\d+)', block(pinctrl, 'i2c0_default', '};'))},
     }
 
 
@@ -153,18 +160,18 @@ def check(board_path, firmware_dir):
         for net in fp.nets():
             on_net.setdefault(net, set()).add(fp.ref)
 
-    mcus = [fp for fp in footprints if 'mcu_xiao' in fp.lib]
+    mcus = [fp for fp in footprints if 'mcu_e73' in fp.lib]
     if len(mcus) != 1:
-        return [f'expected one XIAO footprint, found {len(mcus)}'], {}
+        return [f'expected one E73 module footprint, found {len(mcus)}'], {}
     mcu = mcus[0]
-    gpio_net = {to_gpio(XIAO_PADS[pad]): net for pad, net in mcu.pads.items() if pad in XIAO_PADS}
-    ground = mcu.net(XIAO_PAD['GND'])
+    gpio_net = {MODULE_PADS[pad]: net for pad, net in mcu.pads.items() if pad in MODULE_PADS}
+    ground = mcu.net(MODULE_PAD['GND'])
 
     def nets_for(gpios, what):
         found = []
         for i, gpio in enumerate(gpios):
             if gpio not in gpio_net:
-                problems.append(f'firmware {what} {i} uses {gpio}, which no XIAO pad on this board carries')
+                problems.append(f'firmware {what} {i} uses {gpio}, which no module pad on this board carries')
             found.append(gpio_net.get(gpio))
         return found
 
@@ -274,33 +281,121 @@ def check(board_path, firmware_dir):
             stick_rows.append((axis, f'{resistors[0].ref} {resistors[0].value}',
                                f'{caps[0].ref} {caps[0].value}' if caps else '-', f'{gpio} (AIN{ain})', power))
 
-    # Battery: pads, then the power switch, then the XIAO's BAT+.
-    battery = [fp for fp in footprints if 'battery_pads' in fp.lib]
-    switches = [fp for fp in footprints if 'power_switch' in fp.lib]
-    if len(battery) == 1 and len(switches) == 1:
-        common, thrown = switches[0].net('2'), switches[0].net('3')
-        bat_p = mcu.net(XIAO_PAD['BAT+'])
-        if common != bat_p or thrown != battery[0].net('1'):
-            problems.append(f'power: battery + ({battery[0].net("1")}) should reach XIAO BAT+ ({bat_p}) through the power switch')
-        if battery[0].net('2') != ground or mcu.net(XIAO_PAD['BAT-']) != ground:
-            problems.append('power: battery - and XIAO BAT- must be on ground')
-    else:
-        problems.append(f'power: expected one battery footprint and one power switch, found {len(battery)} and {len(switches)}')
+    power_rows = power_path(footprints, mcu, gpio_net, ground, fw, problems)
 
-    # Every XIAO signal pin wired to another part must be one the firmware uses.
+    # Every module GPIO wired to another part must be one the firmware uses.
     used = set(fw['rows']) | set(fw['cols']) | {s['power'] for s in fw['stick'].values()}
     used |= {g for g, a in SAADC_AIN.items() if a in {s['ain'] for s in fw['stick'].values()}}
+    used |= set(fw['leds'].values()) | set(fw['i2c'].values())
     pin_rows = []
-    for pad, name in sorted(XIAO_PADS.items(), key=lambda kv: int(kv[0])):
+    for pad, name in sorted(MODULE_PADS.items(), key=lambda kv: int(kv[0])):
         net = mcu.net(pad)
-        others = sorted(on_net.get(net, set()) - {mcu.ref})
-        gpio = XIAO_GPIO.get(name, '')
-        if gpio and others and gpio not in used:
-            problems.append(f'XIAO {name} ({gpio}) is wired to {", ".join(others)} but the firmware never uses it')
-        pin_rows.append((name, gpio, net or '-', ', '.join(others) or '-'))
+        others = sorted(on_net.get(net, set()) - {mcu.ref}) if net != ground else ['ground']
+        if name.startswith('P') and others and name not in used:
+            problems.append(f'module {name} is wired to {", ".join(others)} but the firmware never uses it')
+        pin_rows.append((pad, name, net or '-', ', '.join(others) or '-'))
 
-    report = {'board': stem, 'half': half, 'elements': elements, 'stick': stick_rows, 'pins': pin_rows}
+    report = {'board': stem, 'half': half, 'elements': elements, 'stick': stick_rows,
+              'power': power_rows, 'pins': pin_rows}
     return problems, report
+
+
+def power_path(footprints, mcu, gpio_net, ground, fw, problems):
+    """Check the module's supply, the charger, battery, switch, gauge, SWD and LEDs;
+    returns the report's rows."""
+    rows = []
+
+    def expect(what, ok, detail):
+        rows.append((what, detail if ok else 'PROBLEM'))
+        if not ok:
+            problems.append(f'power: {what}: {detail}')
+
+    def parts(kind):
+        return [fp for fp in footprints if kind in fp.lib]
+
+    def single(kind, what):
+        found = parts(kind)
+        if len(found) != 1:
+            problems.append(f'power: expected one {what}, found {len(found)}')
+        return found[0] if len(found) == 1 else None
+
+    def between(a, b, prefix):
+        return [fp for fp in footprints if fp.ref.startswith(prefix) and 'passive' in fp.lib
+                and fp.nets() == {a, b}]
+
+    module = {name: mcu.net(pad) for pad, name in MODULE_PADS.items()}
+    charger = single('charger_bq24075', 'BQ24075 charger')
+    gauge = single('fuel_gauge_max17048', 'MAX17048 fuel gauge')
+    switch = single('power_switch', 'power switch')
+    swd = single('tag_connect_tc2030', 'TC2030 pad set')
+    headers = parts('conn_pico_ezmate')
+    usb = next((h for h in headers if '4' in h.pads), None)
+    battery = next((h for h in headers if '4' not in h.pads), None)
+    if not (usb and battery):
+        problems.append('power: expected a 4-pin USB header and a 2-pin battery header')
+    if not (charger and gauge and switch and swd and usb and battery):
+        return rows
+    pin = {name: charger.net(pad) for pad, name in CHARGER_PADS.items()}
+    bat, vbus, out = pin['BAT'], module['VBUS'], pin['OUT']
+
+    expect('USB header', [usb.net(n) for n in '1234'] == [vbus, module['D-'], module['D+'], ground],
+           f'pins 1 to 4 on {usb.net("1")}, {usb.net("2")}, {usb.net("3")}, {usb.net("4")}: '
+           'the module\'s VBUS, D-, D+ and ground')
+    expect('charger supply', pin['IN'] == vbus and out == module['VDDH'] and pin['EN1'] == out,
+           f'IN on VBUS ({pin["IN"]}), OUT on the module\'s VDDH ({out}), EN1 on OUT for the 500 mA mode')
+    expect('charger grounds', {pin['EN2'], pin['CE'], pin['VSS']} == {ground},
+           'EN2, CE and VSS on ground')
+    for name, value in CHARGER_RESISTORS.items():
+        found = between(pin[name], ground, 'R')
+        expect(f'charger {name}', len(found) == 1 and found[0].value == value,
+               f'{len(found)} resistor(s) to ground, {", ".join(f.value for f in found) or "none"}; wanted {value}')
+
+    # Battery: header pin 1, the P-MOSFET's drain; its source on the charger's BAT, gate on ground.
+    fets = [fp for fp in parts('sot23') if fp.net('3') == battery.net('1')]
+    expect('battery polarity FET', battery.net('2') == ground and len(fets) == 1
+           and fets[0].net('1') == ground and fets[0].net('2') == bat,
+           f'header pin 1 to the drain, source on BAT ({bat}), gate and header pin 2 on ground')
+
+    # Switch: common on SYSOFF; on grounds it, off pulls it to the battery through 100 kΩ.
+    pullup = between(switch.net('1'), bat, 'R')
+    expect('power switch', switch.net('2') == pin['SYSOFF'] and switch.net('3') == ground
+           and len(pullup) == 1 and pullup[0].value == '100k',
+           'common on SYSOFF, ON end on ground, OFF end through 100k to BAT')
+    holds = [fp for fp in parts('sot23') if fp.net('3') == pin['SYSOFF'] and fp.net('2') == ground]
+    gate = holds[0].net('1') if len(holds) == 1 else None
+    expect('USB holds SYSOFF low', gate is not None and len(between(vbus, gate, 'R')) == 1
+           and len(between(gate, ground, 'R')) == 1,
+           'an N-MOSFET from SYSOFF to ground, its gate through a resistor from VBUS and one to ground')
+
+    g = dict(zip('12345678', ['CTG', 'CELL', 'VDD', 'GND', 'ALRT', 'QSTRT', 'SCL', 'SDA']))
+    gp = {name: gauge.net(pad) for pad, name in g.items()}
+    expect('fuel gauge', gp['CELL'] == bat and gp['VDD'] == bat
+           and {gp['CTG'], gp['QSTRT'], gp['GND'], gauge.net('9')} == {ground}
+           and gp['SDA'] == gpio_net.get(fw['i2c'].get('SDA')) and gp['SCL'] == gpio_net.get(fw['i2c'].get('SCL')),
+           f'CELL and VDD on BAT, SDA and SCL on the firmware\'s {fw["i2c"].get("SDA")} and {fw["i2c"].get("SCL")}')
+
+    expect('DC-DC inductor', len(between(module['DCCH'], module['VDD'], 'L')) == 1, 'one inductor from DCCH to VDD')
+    crystals = [fp for fp in parts('crystal') if fp.nets() == {module['XL1'], module['XL2']}]
+    expect('32.768 kHz crystal', len(crystals) == 1, 'across XL1 and XL2')
+    expect('SWD pads', [swd.net(n) for n in '12345'] == [module['VDD'], module['SWDIO'], module['RESET'],
+                                                           module['SWDCLK'], ground],
+           'pins 1 to 5 on VDD, SWDIO, RESET, SWDCLK and ground')
+    buttons = [fp for fp in parts('button') if fp.nets() == {module['RESET'], ground}]
+    expect('reset button', len(buttons) == 1, 'from RESET to ground')
+
+    # LEDs: anode (pad 2) to cathode (pad 1), with one resistor on either side.
+    def in_series(a, b, led):
+        anode, cathode = led.net('2'), led.net('1')
+        return ((anode == a and len(between(cathode, b, 'R')) == 1)
+                or (cathode == b and len(between(a, anode, 'R')) == 1))
+
+    leds = parts('led_')
+    for color, gpio in sorted(fw['leds'].items()):
+        lit = [led for led in leds if in_series(gpio_net.get(gpio), ground, led)]
+        expect(f'status LED {color}', len(lit) == 1, f'from {gpio} to ground, through a resistor')
+    charging = [led for led in leds if in_series(out, pin['CHG'], led)]
+    expect('charging LED', len(charging) == 1, 'from OUT to CHG, through a resistor')
+    return rows
 
 
 def write_report(path, problems, report):
@@ -317,7 +412,9 @@ def write_report(path, problems, report):
                      f'{e.get("rc", "-")} | {e.get("index", "-")} | `{e.get("binding", "-")}` |')
     lines += ['', '## Stick', '', '| Axis | Resistor | Capacitor | ADC pin | Pot power |', '| --- | --- | --- | --- | --- |']
     lines += [f'| {" | ".join(row)} |' for row in report['stick']]
-    lines += ['', '## XIAO pins', '', '| Pin | GPIO | Net | Also on |', '| --- | --- | --- | --- |']
+    lines += ['', '## Power', '', '| Check | Wiring |', '| --- | --- |']
+    lines += [f'| {" | ".join(row)} |' for row in report['power']]
+    lines += ['', '## Module pins', '', '| Pad | Pin | Net | Also on |', '| --- | --- | --- | --- |']
     lines += [f'| {" | ".join(row)} |' for row in report['pins']]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('\n'.join(lines) + '\n')

@@ -52,9 +52,9 @@ units:
   pcb_to_case_wall_tolerance: 0.25
   bottom_plate_thickness: 1.0
   top_plate_thickness: 1.6
-  # From the board's back to the case floor. The XIAO hangs about 4.5 mm below the
-  # board and the MX sockets about 2 mm, with the battery under the sockets: 5 mm
-  # leaves each about 0.5 mm.
+  # From the board's back to the case floor. The MX sockets hang about 2 mm below
+  # the board over the 2.5 mm battery, leaving about 0.5 mm; the 3 mm module sits
+  # beside the battery.
   internal_distance_between_plates: 5
   # The battery: a 254050 LiPo cell (2.5 x 40 x 50 mm, 500 mAh) on the case floor,
   # held by low ribs on three sides. Its wire end, toward the battery pads, stays open
@@ -144,24 +144,25 @@ points:
       anchor:
         - ref: joystick
           shift: [0.5 ks, 0.76]
-    # The XIAO's center, under the ring column, on the back; its USB end (10.55 mm
-    # from center) meets the board's bottom edge.
-    xiao:
+    # The E73 module's center, under the ring column, on the back; its antenna end
+    # (9 mm from center) meets the board's bottom edge.
+    module:
       key.tags:
         - helper
       anchor:
         - ref: joystick
-          shift: [-0.5 ks, -0.5 joystick_zone_height + 10.55]
-    # The 5-way switch's center, on the front above the XIAO, set so its pads clear
-    # the XIAO's NFC holes above and battery holes below.
+          shift: [-0.5 ks, -0.5 joystick_zone_height + 9]
+    # The 5-way switch's center, on the front over the module, set so its locating
+    # holes clear the module's inner pads and its pads stay out of the antenna
+    # keep-out.
     five_way:
       key.tags:
         - helper
       anchor:
-        - ref: xiao
-          shift: [0, 3.95]
+        - ref: module
+          shift: [0, 3.9]
     # The battery's center, on the case floor under the ring, middle and index
-    # columns' sockets, centered in the space between the XIAO and the standoffs.
+    # columns' sockets, between the joystick spot and the standoffs.
     battery:
       key.tags:
         - helper
@@ -257,8 +258,9 @@ outlines:
       size: [kcow, kcoh]
 
   # Board shape: the key areas, bound to their neighbors so staggered columns join,
-  # plus the joystick spot, which holds the XIAO and the stick. Each part has a
-  # `_right` twin with `asym: clone`, which places it on the mirrored points.
+  # plus the joystick spot, which holds the module, the 5-way and the stick. Each
+  # part has a `_right` twin with `asym: clone`, which places it on the mirrored
+  # points.
   _keys:
     - &keys_part
       what: rectangle
@@ -352,16 +354,6 @@ outlines:
     - what: outline
       name: _bottom_case_inner_outline_right
       operation: subtract
-  _usb_wall_cutout:
-    # A gap in the tray wall at the XIAO's USB end, wide enough for a USB-C plug.
-    - &usb_wall_cutout_part
-      what: rectangle
-      where: xiao
-      size: [13, 2 * (case_wall_thickness + pcb_to_case_wall_tolerance) + 2]
-      adjust:
-        shift: [0, -10.55]
-  _usb_wall_cutout_right:
-    - {<<: *usb_wall_cutout_part, asym: clone}
   # A gap in the outer wall for the power switch's slider, which reaches into the wall
   # just under the board's edge: centered on the edge, 0.65 mm longer than the switch
   # at each end.
@@ -374,22 +366,8 @@ outlines:
         shift: [-0.5 ks, -6.5]
   _power_switch_wall_cutout_right:
     - {<<: *power_switch_wall_cutout_part, asym: clone}
-  # A pin hole in the floor up to the XIAO's reset button, which faces the floor.
-  # The right half's XIAO is the same part as the left, not a mirror image, so its
-  # button is on the same side of its center: resist keeps Ergogen from mirroring the
-  # shift.
-  _reset_hole:
-    - &reset_hole_part
-      what: circle
-      where: xiao
-      radius: 1
-      adjust:
-        shift: [-5.72, -8.6]
-        resist: true
-  _reset_hole_right:
-    - {<<: *reset_hole_part, asym: clone}
-  # Ribs around the battery on the floor. The wire end, toward the XIAO, keeps only
-  # a stub at each corner.
+  # Ribs around the battery on the floor. The wire end, toward the module, keeps
+  # only a stub at each corner.
   _battery_ribs:
     - &battery_ribs_outer
       what: rectangle
@@ -435,7 +413,7 @@ outlines:
       name: _spacers
       operation: subtract
   _frontplate_outline:
-    # The MX keys only: the XIAO and the stick stand open in the joystick spot, and
+    # The MX keys only: the 5-way and the stick stand open in the joystick spot, and
     # the Choc thumb keys sit below the plate, held by their sockets. Their whole
     # squares are cut, since the neighbors' bound edges reach into them.
     - what: outline
@@ -506,8 +484,8 @@ pcbs:
           hole_size: screw_diameter
           hole_drill: screw_diameter
 
-  # Single-sided boards: switches and the XIAO on the top face; hotswap sockets and
-  # SMD parts on the bottom, so JLCPCB assembles one side.
+  # Single-sided assembly: switches, the 5-way and the stick on the top face, by
+  # hand; hotswap sockets and every SMD part JLCPCB places on the bottom.
   splitzmk_left:
     template: splitzmk_4layer
     outlines:
@@ -611,44 +589,280 @@ pcbs:
           rotate: 90 + diode_rotation
           resist: true
 
-      # On the back, so the 5-way switch can take its place on the front. The
-      # stick's filtered axes go to D0 and D1 (analog AIN0 and AIN1), NFC2 powers
-      # its pots so the firmware can switch them off, and NFC1 is the 5-way's row.
-      xiao: &xiao
-        what: splitzmk/mcu_xiao_nrf52840
-        where: xiao
+      # On the back, turned so its antenna end meets the board's bottom edge. Pins
+      # follow firmware/boards/arm/splitzmk/splitzmk.dtsi.
+      module: &module
+        what: splitzmk/mcu_e73_nrf52840
+        where: module
         params:
           side: B
-          D0: JOY_X
-          D1: JOY_Y
-          NFC1: R4
-          NFC2: JOY_PWR
-          D2: R0
-          D3: R1
-          D4: R2
-          D5: R3
-          D6: C1
-          D7: C2
-          D8: C3
-          D9: C4
-          D10: C5
-          BAT_P: RAW
-          BAT_N: GND
-          # Seeed's model stands on its side with USB at +x: this stands it up, turns
-          # USB to the footprint's top and centers its pin grid.
-          xiao_3dmodel_filename: '"${SPLITZMK_3DMODELS}/seeed_xiao/XIAO-nRF52840 v15.step"'
-          xiao_3dmodel_xyz_rotation: [-90, 0, -90]
-          xiao_3dmodel_xyz_offset: [6.11, -1.805, 0.25]
-
-      # Just above the XIAO on the back, below the ring key's socket.
-      battery_pads: &battery_pads
-        what: splitzmk/battery_pads
-        where: xiao
-        params:
-          BAT_P: BAT_P
-          BAT_N: GND
+          P0_02: R0
+          P0_03: R1
+          P0_28: R2
+          P0_29: R3
+          P0_30: R4
+          P1_10: C1
+          P1_11: C2
+          P1_13: C3
+          P0_31: C4
+          P1_02: C5
+          P0_04: JOY_X
+          P0_05: JOY_Y
+          P1_09: JOY_PWR
+          P0_17: SDA
+          P0_20: SCL
+          P0_15: LED_BLUE
+          P0_13: LED_GREEN
+          P1_00: LED_RED
+          P0_06: ''
+          P0_07: ''
+          P0_08: ''
+          P0_09: ''
+          P0_10: ''
+          P0_12: ''
+          P0_22: ''
+          P0_24: ''
+          P0_26: ''
+          P1_04: ''
+          P1_06: ''
+          box_3dmodel_filename: '"${KIPRJMOD}/../models/box_1mm.step"'
         adjust:
-          shift: [0, 14.45]
+          rotate: 180
+
+      # The module's own supply and clock parts, against its top pad row: the
+      # 32.768 kHz crystal and its load capacitors, VDD's and VDDH's capacitors, and
+      # the high-voltage DC-DC inductor from DCCH to VDD. resist keeps them in the
+      # same place on the right half, whose module is the same part, not a mirror.
+      crystal: &crystal
+        what: splitzmk/crystal_fc135
+        where: module
+        params: {from: XL1, to: XL2, crystal_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Crystal.3dshapes/Crystal_SMD_3215-2Pin_3.2x1.5mm.step"'}
+        adjust: {shift: [-3.8, 11.9], resist: true}
+      crystal_cap_1: &crystal_cap_1
+        what: splitzmk/passive_0402
+        where: module
+        params: {designator: C, value: 12pF, from: XL1, to: GND, passive_3dmodel_filename: &c0402_model '"${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"'}
+        adjust: {shift: [-6.8, 11.9], rotate: 90, resist: true}
+      crystal_cap_2: &crystal_cap_2
+        what: splitzmk/passive_0402
+        where: module
+        params: {designator: C, value: 12pF, from: XL2, to: GND, passive_3dmodel_filename: *c0402_model}
+        adjust: {shift: [-2.4, 13.9], resist: true}
+      vdd_cap: &vdd_cap
+        what: splitzmk/passive_0402
+        where: module
+        params: {designator: C, value: 1uF, from: VDD, to: GND, passive_3dmodel_filename: *c0402_model}
+        adjust: {shift: [0.9, 11.5], rotate: 90, resist: true}
+      vddh_cap: &vddh_cap
+        what: splitzmk/passive_0402
+        where: module
+        params: {designator: C, value: 1uF, from: VDDH, to: GND, passive_3dmodel_filename: *c0402_model}
+        adjust: {shift: [3, 11.1], resist: true}
+      dcdc_inductor: &dcdc_inductor
+        what: splitzmk/passive_0603
+        where: module
+        params: {designator: L, value: 10uH, from: DCCH, to: VDD, passive_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0603_1608Metric.step"'}
+        adjust: {shift: [5.6, 11.9], rotate: 90, resist: true}
+
+      # The charger and fuel gauge above the module, under the ring key, with the
+      # values in docs/rationale.md: 228 mA charging, the 500 mA USB input mode,
+      # about 6.3 h safety timer, temperature sensing off. These sit over the
+      # battery's corner, so only flat parts go here.
+      charger: &charger
+        what: splitzmk/charger_bq24075
+        where: module
+        params:
+          TS: TS
+          BAT: BAT
+          CE: GND
+          EN2: GND
+          EN1: VDDH
+          PGOOD: ''
+          CHG: CHG
+          OUT: VDDH
+          ILIM: ILIM
+          IN: VBUS
+          TMR: TMR
+          SYSOFF: SYSOFF
+          ISET: ISET
+          box_3dmodel_filename: '"${KIPRJMOD}/../models/box_1mm.step"'
+        adjust: {shift: [3, 17.7], resist: true}
+      charger_iset: &charger_iset
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 3.9k, from: ISET, to: GND, passive_3dmodel_filename: &r0402_model '"${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step"'}
+        adjust: {shift: [1, 14.75], resist: true}
+      charger_tmr: &charger_tmr
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 47k, from: TMR, to: GND, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [3.6, 14.3], rotate: -90, resist: true}
+      charger_ilim: &charger_ilim
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 1.5k, from: ILIM, to: GND, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [6, 16.95], resist: true}
+      charger_ts: &charger_ts
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 10k, from: TS, to: GND, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [-0.1, 16.2], rotate: -90, resist: true}
+      charger_in_cap: &charger_in_cap
+        what: splitzmk/passive_0402
+        where: module
+        params: {designator: C, value: 1uF, from: VBUS, to: GND, passive_3dmodel_filename: *c0402_model}
+        adjust: {shift: [4.9, 14.5], rotate: -90, resist: true}
+      vbus_cap: &vbus_cap
+        what: splitzmk/passive_0603
+        where: module
+        params: {designator: C, value: 4.7uF, from: VBUS, to: GND, passive_3dmodel_filename: &c0603_model '"${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"'}
+        adjust: {shift: [6.2, 14.9], rotate: 90, resist: true}
+      charger_out_cap: &charger_out_cap
+        what: splitzmk/passive_0603
+        where: module
+        params: {designator: C, value: 4.7uF, from: VDDH, to: GND, passive_3dmodel_filename: *c0603_model}
+        adjust: {shift: [6.4, 19.3], rotate: 90, resist: true}
+      battery_cap: &battery_cap
+        what: splitzmk/passive_0603
+        where: module
+        params: {designator: C, value: 4.7uF, from: BAT, to: GND, passive_3dmodel_filename: *c0603_model}
+        adjust: {shift: [-1.7, 18.5], rotate: 90, resist: true}
+      battery_cap_small: &battery_cap_small
+        what: splitzmk/passive_0402
+        where: module
+        params: {designator: C, value: 1uF, from: BAT, to: GND, passive_3dmodel_filename: *c0402_model}
+        adjust: {shift: [-0.1, 18.7], rotate: 90, resist: true}
+      fuel_gauge: &fuel_gauge
+        what: splitzmk/fuel_gauge_max17048
+        where: module
+        params:
+          CELL: BAT
+          VDD: BAT
+          ALRT: ''
+          SCL: SCL
+          SDA: SDA
+          box_3dmodel_filename: '"${KIPRJMOD}/../models/box_1mm.step"'
+        adjust: {shift: [-5.4, 18.5], rotate: 180, resist: true}
+      fuel_gauge_cap: &fuel_gauge_cap
+        what: splitzmk/passive_0402
+        where: module
+        params: {designator: C, value: 100nF, from: BAT, to: GND, passive_3dmodel_filename: *c0402_model}
+        adjust: {shift: [-3.05, 18.5], rotate: 90, resist: true}
+
+      # By the power switch, between the pinky keys: the battery header, its
+      # reverse-polarity P-MOSFET (drain to the cell, gate to ground), and the switch
+      # circuit on the charger's SYSOFF pin. On, the switch grounds SYSOFF; off, it
+      # pulls SYSOFF to the cell through 100 kΩ, which disconnects the battery. With
+      # USB present the 2N7002 holds SYSOFF low, so the battery charges either way.
+      battery_header: &battery_header
+        what: splitzmk/conn_pico_ezmate
+        where: module
+        params:
+          side: B
+          pins: 2
+          P1: BAT_CONN
+          P2: GND
+          box_3dmodel_filename: '"${KIPRJMOD}/../models/box_1mm.step"'
+        adjust: {shift: [-20, 14.1]}
+      battery_fet: &battery_fet
+        what: splitzmk/sot23
+        where: module
+        params: {value: DMG2305UX, P1: GND, P2: BAT, P3: BAT_CONN, sot23_3dmodel_filename: &sot23_model '"${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-3.step"'}
+        adjust: {shift: [-15, 14.5]}
+      sysoff_fet: &sysoff_fet
+        what: splitzmk/sot23
+        where: module
+        params: {value: 2N7002, P1: SYSOFF_GATE, P2: GND, P3: SYSOFF, sot23_3dmodel_filename: *sot23_model}
+        adjust: {shift: [-15.4, 10.1]}
+      sysoff_gate: &sysoff_gate
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: '100', from: VBUS, to: SYSOFF_GATE, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [-12.7, 10.9], rotate: 90}
+      sysoff_gate_pulldown: &sysoff_gate_pulldown
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 10k, from: SYSOFF_GATE, to: GND, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [-12.7, 8.9], rotate: 90}
+      sysoff_pullup: &sysoff_pullup
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 100k, from: BAT, to: SYSOFF_PU, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [-21, 9.2]}
+
+      # The cable to the USB-C daughterboard (Unified Daughterboard S1): 5V, D-, D+
+      # and ground on pins 1 to 4, in the pinky column's free space.
+      usb_header: &usb_header
+        what: splitzmk/conn_pico_ezmate
+        where: module
+        params:
+          side: B
+          P1: VBUS
+          P2: USB_D-
+          P3: USB_D+
+          P4: GND
+          box_3dmodel_filename: '"${KIPRJMOD}/../models/box_1mm.step"'
+        adjust: {shift: [-19, 32]}
+
+      # SWD pads for the first flash, under the middle key's lower half.
+      swd_pads: &swd_pads
+        what: splitzmk/tag_connect_tc2030
+        where: module
+        params: {side: B, VCC: VDD, SWDIO: SWDIO, RESET: RESET, SWCLK: SWDCLK, GND: GND, SWO: ''}
+        adjust: {shift: [16, 20]}
+
+      # On the bottom edge below the pinky key, pressed from the side.
+      reset_button: &reset_button
+        what: splitzmk/button_evqpuc
+        where: module
+        params: {from: RESET, to: GND, button_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/Panasonic_EVQPUL_EVQPUC.step"'}
+        adjust: {shift: [-24.5, -7.25]}
+
+      # Reverse-mounted LEDs in a column between the module and the stick, lit through
+      # their holes into the gap between the 5-way and the stick: the charger's
+      # status on top, then the blue, green and red of the status light, in the
+      # order of their module pins. Each LED's 1 kΩ sits on its far side from the
+      # module, so no net crosses the column twice.
+      charge_led: &charge_led
+        what: splitzmk/led_1206_reverse
+        where: module
+        params: {value: red, from: VDDH, to: CHG_LED, led_3dmodel_filename: &led_model '"${KICAD9_3DMODEL_DIR}/LED_SMD.3dshapes/LED_1206_3216Metric_ReverseMount.step"'}
+        adjust: {shift: [9.85, 11.6], rotate: -90}
+      status_led_blue: &status_led_blue
+        what: splitzmk/led_1206_reverse
+        where: module
+        params: {value: blue, from: LED_BLUE, to: LED_BLUE_K, led_3dmodel_filename: *led_model}
+        adjust: {shift: [9.85, 6.9], rotate: 90}
+      status_led_green: &status_led_green
+        what: splitzmk/led_1206_reverse
+        where: module
+        params: {value: green, from: LED_GREEN, to: LED_GREEN_K, led_3dmodel_filename: *led_model}
+        adjust: {shift: [9.85, 2.2], rotate: 90}
+      status_led_red: &status_led_red
+        what: splitzmk/led_1206_reverse
+        where: module
+        params: {value: red, from: LED_RED, to: LED_RED_K, led_3dmodel_filename: *led_model}
+        adjust: {shift: [9.85, -2.5], rotate: 90}
+      charge_led_resistor: &charge_led_resistor
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 1k, from: CHG_LED, to: CHG, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [9.4, 15.2]}
+      status_led_blue_resistor: &status_led_blue_resistor
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 1k, from: LED_BLUE_K, to: GND, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [12, 5.3], rotate: 90}
+      status_led_green_resistor: &status_led_green_resistor
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 1k, from: LED_GREEN_K, to: GND, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [12, 2.1], rotate: 90}
+      status_led_red_resistor: &status_led_red_resistor
+        what: splitzmk/passive_0402
+        where: module
+        params: {value: 1k, from: LED_RED_K, to: GND, passive_3dmodel_filename: *r0402_model}
+        adjust: {shift: [12, -3.5], rotate: 90}
 
       # The cell itself, for the 3D export and the fit check.
       battery_cell: &battery_cell
@@ -668,8 +882,9 @@ pcbs:
         what: splitzmk/power_switch_ssss811101
         where: matrix_pinky_bottom
         params:
-          from: BAT_P
-          to: RAW
+          from: GND
+          to: SYSOFF
+          off: SYSOFF_PU
           side: B
           # Alps's model stands on its side with pins at -z: this lays it flat with
           # pins on the footprint's pads and the slider at the board edge.
@@ -757,8 +972,9 @@ pcbs:
           rotate: 90
 
       # Turned 45° so its directions line up with the board. Each contact closes
-      # to the common, which is row R4; the diodes below it lead in from the
-      # columns. resist keeps the turn and the diode row the same on both halves.
+      # to the common, which is row R4; its diodes, on the back in a row below the
+      # pinky key, lead in from the columns. resist keeps the turn the same on both
+      # halves.
       five_way: &five_way
         what: splitzmk/five_way_skrh
         where: five_way
@@ -781,58 +997,48 @@ pcbs:
         what: splitzmk/diode_sod123
         where: five_way
         params:
-          side: F
           from: C1
           to: FW_A
           diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
-          shift: [-5.6, -10]
+          shift: [-18.5, -8.4]
           rotate: 90
-          resist: true
       five_way_diode_b: &five_way_diode_b
         <<: *five_way_diode_a
         params:
-          side: F
           from: C2
           to: FW_B
           diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
-          shift: [-2.8, -10]
+          shift: [-16.3, -8.4]
           rotate: 90
-          resist: true
       five_way_diode_c: &five_way_diode_c
         <<: *five_way_diode_a
         params:
-          side: F
           from: C3
           to: FW_C
           diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
-          shift: [0, -10]
+          shift: [-14.1, -8.4]
           rotate: 90
-          resist: true
       five_way_diode_d: &five_way_diode_d
         <<: *five_way_diode_a
         params:
-          side: F
           from: C4
           to: FW_D
           diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
-          shift: [2.8, -10]
+          shift: [-11.9, -8.4]
           rotate: 90
-          resist: true
       five_way_diode_center: &five_way_diode_center
         <<: *five_way_diode_a
         params:
-          side: F
           from: C5
           to: FW_CENTER
           diode_3dmodel_filename: '"${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"'
         adjust:
-          shift: [5.6, -10]
+          shift: [-9.7, -8.4]
           rotate: 90
-          resist: true
 
       # Below the stick on the back, where JLCPCB prints its order number.
       jlcpcb_order_number_text: &jlcpcb_order_number_text
@@ -859,8 +1065,42 @@ pcbs:
       diodes: {<<: *diodes, asym: clone}
       thumb_diode_index: {<<: *thumb_diode_index, asym: clone, adjust: {shift: [horizontal_diode_shift, 2], rotate: 90 + diode_rotation, resist: true}}
       thumb_diode_inner: {<<: *thumb_diode_inner, asym: clone, adjust: {shift: [-horizontal_diode_shift, -2], rotate: 90 + diode_rotation, resist: true}}
-      xiao: {<<: *xiao, asym: clone}
-      battery_pads: {<<: *battery_pads, asym: clone}
+      module: {<<: *module, asym: clone}
+      crystal: {<<: *crystal, asym: clone}
+      crystal_cap_1: {<<: *crystal_cap_1, asym: clone}
+      crystal_cap_2: {<<: *crystal_cap_2, asym: clone}
+      vdd_cap: {<<: *vdd_cap, asym: clone}
+      vddh_cap: {<<: *vddh_cap, asym: clone}
+      dcdc_inductor: {<<: *dcdc_inductor, asym: clone}
+      charger: {<<: *charger, asym: clone}
+      charger_iset: {<<: *charger_iset, asym: clone}
+      charger_tmr: {<<: *charger_tmr, asym: clone}
+      charger_ilim: {<<: *charger_ilim, asym: clone}
+      charger_ts: {<<: *charger_ts, asym: clone}
+      charger_in_cap: {<<: *charger_in_cap, asym: clone}
+      vbus_cap: {<<: *vbus_cap, asym: clone}
+      charger_out_cap: {<<: *charger_out_cap, asym: clone}
+      battery_cap: {<<: *battery_cap, asym: clone}
+      battery_cap_small: {<<: *battery_cap_small, asym: clone}
+      fuel_gauge: {<<: *fuel_gauge, asym: clone}
+      fuel_gauge_cap: {<<: *fuel_gauge_cap, asym: clone}
+      battery_header: {<<: *battery_header, asym: clone}
+      battery_fet: {<<: *battery_fet, asym: clone}
+      sysoff_fet: {<<: *sysoff_fet, asym: clone}
+      sysoff_gate: {<<: *sysoff_gate, asym: clone}
+      sysoff_gate_pulldown: {<<: *sysoff_gate_pulldown, asym: clone}
+      sysoff_pullup: {<<: *sysoff_pullup, asym: clone}
+      usb_header: {<<: *usb_header, asym: clone}
+      swd_pads: {<<: *swd_pads, asym: clone}
+      reset_button: {<<: *reset_button, asym: clone}
+      charge_led: {<<: *charge_led, asym: clone}
+      status_led_blue: {<<: *status_led_blue, asym: clone}
+      status_led_green: {<<: *status_led_green, asym: clone}
+      status_led_red: {<<: *status_led_red, asym: clone}
+      charge_led_resistor: {<<: *charge_led_resistor, asym: clone}
+      status_led_blue_resistor: {<<: *status_led_blue_resistor, asym: clone}
+      status_led_green_resistor: {<<: *status_led_green_resistor, asym: clone}
+      status_led_red_resistor: {<<: *status_led_red_resistor, asym: clone}
       battery_cell: {<<: *battery_cell, asym: clone}
       on_off_switch:
         <<: *on_off_switch
@@ -888,21 +1128,14 @@ pcbs:
       joystick_filter_cy: {<<: *joystick_filter_cy, asym: clone}
 
 cases:
-  # One tray per half: the right XIAO is the same part as the left, not a mirror
-  # image, so the right tray isn't the left one mirrored. Each tray is the board's
-  # outline grown by the wall, from the floor up to the board's top face.
+  # One tray per half: the board's outline grown by the wall, from the floor up to
+  # the board's top face.
   splitzmk_left_tray:
     - &tray_walls
       what: outline
       name: _bottom_case_walls
       extrude: bottom_plate_thickness + internal_distance_between_plates + top_plate_thickness
       shift: [-75, 0, 0]
-    - &tray_usb
-      what: outline
-      name: _usb_wall_cutout
-      extrude: bottom_plate_thickness + internal_distance_between_plates + top_plate_thickness
-      shift: [-75, 0, 0]
-      operation: subtract
     - &tray_power_switch
       what: outline
       name: _power_switch_wall_cutout
@@ -920,12 +1153,6 @@ cases:
       extrude: bottom_plate_thickness
       shift: [-75, 0, 0]
       operation: subtract
-    - &tray_reset
-      what: outline
-      name: _reset_hole
-      extrude: bottom_plate_thickness
-      shift: [-75, 0, 0]
-      operation: subtract
     - &tray_battery_ribs
       what: outline
       name: _battery_ribs
@@ -933,9 +1160,7 @@ cases:
       shift: [-75, 0, bottom_plate_thickness]
   splitzmk_right_tray:
     - {<<: *tray_walls, name: _bottom_case_walls_right}
-    - {<<: *tray_usb, name: _usb_wall_cutout_right}
     - {<<: *tray_power_switch, name: _power_switch_wall_cutout_right}
     - {<<: *tray_floor, name: _bottom_case_outer_outline_right}
     - {<<: *tray_screws, name: _screws_right}
-    - {<<: *tray_reset, name: _reset_hole_right}
     - {<<: *tray_battery_ribs, name: _battery_ribs_right}

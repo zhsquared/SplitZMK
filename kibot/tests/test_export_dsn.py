@@ -54,3 +54,22 @@ class ExportTests(unittest.TestCase):
 
     def test_unsupported_rule_area_preserves_previous_output(self):
         self.run_export(rule_area=True)
+
+    def test_routing_layer_becomes_a_signal_layer(self):
+        text = '''(pcb example (unit um) (resolution um 10)
+          (structure (layer In1.Cu (type power)) (layer In2.Cu (type power))) (wiring)
+          (placement) (library))'''
+        def export(board, output):
+            Path(output).write_text(text)
+            return True
+        pcbnew = SimpleNamespace(LoadBoard=lambda path: object(), ExportSpecctraDSN=export)
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary) / 'output.dsn'
+            argv = ['export_dsn.py', '-b', 'source.kicad_pcb', '-o', str(target), '--keep-native-npth',
+                    '--routing-layer', 'In2.Cu']
+            with patch.dict(sys.modules, pcbnew=pcbnew), patch.object(sys, 'argv', argv), \
+                    patch.object(SourceGeometry, 'from_board', return_value=SourceGeometry()):
+                export_dsn.main()
+            result = target.read_text()
+        self.assertIn('(layer In1.Cu (type power))', result)
+        self.assertIn('(layer In2.Cu (type signal))', result)

@@ -1,6 +1,30 @@
 Comment,Designator,Footprint,LCSC Part #
-1 kΩ 0603,"R1,R2",passive_0603,C21190
-"1 nF 0603, X7R, 50 V","C1,C2",passive_0603,C1588
-1N4148W,"D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14,D15,D16,D17,D18,D19,D20,D21,D22,D23,D24",diode_sod123,C81598
+"1 kΩ 0402, 1%","R8,R9,R10,R11",passive_0402,C11702
+1 kΩ 0603,"R12,R13",passive_0603,C21190
+"1 nF 0603, X7R, 50 V","C11,C12",passive_0603,C1588
+"1 µF 0402, X7S, 16 V (Murata GRM155C71C105KE11D)","C3,C4,C5,C9",passive_0402,C576449
+"1.5 kΩ 0402, 1%",R3,passive_0402,C25867
+"10 kΩ 0402, 1%","R4,R6",passive_0402,C25744
+"100 kΩ 0402, 1%",R7,passive_0402,C25741
+"100 nF 0402, X7R, 25 V (Yageo CC0402KRX7R8BB104)",C10,passive_0402,C105883
+"100 Ω 0402, 1%",R5,passive_0402,C25076
+"12 pF 0402, C0G, 50 V","C1,C2",passive_0402,C1547
+1N4148W,"D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14,D15,D16,D17,D18,D23,D24,D25,D26,D27,D28",diode_sod123,C81598
+"3.9 kΩ 0402, 1%",R1,passive_0402,C51721
+"4.7 µF 0603, X7R, 10 V (Murata GRM188Z71A475KE15D)","C6,C7,C8",passive_0603,C913474
+"47 kΩ 0402, 1%",R2,passive_0402,C25792
+Analog Devices MAX17048G+T10 fuel gauge,U3,fuel_gauge_max17048,C2682616
+Diodes DMG2305UX-7 P-MOSFET,Q1,sot23,C150470
+Ebyte E73-2G4M08S1C nRF52840 module,U1,mcu_e73_nrf52840,C356849
+"Epson Q13FC13500003 32.768 kHz, 9 pF, ±20 ppm",Y1,crystal_fc135,C99010
+JSCJ 2N7002 N-MOSFET,Q2,sot23,C8545
 Kailh CPG135001S30 Choc hot-swap socket,"S17,S18",switch_choc_hotswap,C5333465
 Kailh CPG151101S11 MX hot-swap socket,"S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16",switch_mx,C2803348
+"Molex 78171-0002 Pico-EZmate, 2 pins",J1,conn_pico_ezmate,C505023
+Panasonic EVQPUC02K side-pressed switch,SW1,button_evqpuc,C79174
+TI BQ24075RGTR charger,U2,charger_bq24075,C15464
+"Taiyo Yuden LBMF1608T100K 10 µH, 80 mA",L1,passive_0603,C87216
+"XINGLIGHT XL-3216SURC-FB red, reverse mount","D19,D22",led_1206_reverse,C3646938
+"XINGLIGHT XL-3216UBC-FB blue, reverse mount",D20,led_1206_reverse,C3646941
+"XINGLIGHT XL-3216UGC-FB green, reverse mount",D21,led_1206_reverse,C3646937
+"XKB X1224WRS-04-LPV01, Pico-EZmate fit, 4 pins",J2,conn_pico_ezmate,C528030

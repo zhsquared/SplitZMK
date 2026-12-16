@@ -9,9 +9,8 @@ board is checked against the tray only, since pins pass through it. Any other tw
 parts that overlap are a collision and fail the check; closer than NEAR_MISS they're
 listed.
 
-Access probes stand in for what reaches in from outside: a pin up to the XIAO's reset
-button, a USB-C plug in its port, and a fingertip at the power switch's slider. Each
-must clear the tray. Writes a Markdown report beside the inputs.
+An access probe stands in for what reaches in from outside: a fingertip at the power
+switch's slider, which must clear the tray. Writes a Markdown report beside the inputs.
 """
 import math
 import os
@@ -39,17 +38,10 @@ MX_SWITCH_LABEL = 'SW_Cherry_MX'
 CLIP_OVERLAP = 5.0
 # KiCad names the battery's model after the scaled cube it is (models/make_models.py).
 BATTERY_LABEL = 'box_1mm'
-# The XIAO's reset button: a 2.6 by 1.6 mm tact switch in Seeed's model.
-RESET_BUTTON = (2.6, 1.6)
-# A USB-C cable's plug: the molded grip is up to about 12.4 by 6.5 mm on common
-# cables, and stops short of the port's face. It centers on the port's contacts, 1.6 mm
-# above the shell's outer face in Seeed's model; the shell's box reaches higher, to
-# its legs.
-PLUG_GRIP = (12.4, 6.5)
-PLUG_GAP = 0.2
-PORT_CENTER = 1.6
-# A fingertip pushing the power switch's slider from outside the case.
+# A fingertip pushing the power switch's slider from outside the case, starting just
+# off the slider's face.
 FINGERTIP = (4.0, 3.0)
+PROBE_GAP = 0.2
 
 
 def global_shape(obj):
@@ -168,33 +160,19 @@ def outward_box(part_box, side, length, across, z0, z1):
     if axis == 'x':
         face = part_box.XMax if sign > 0 else part_box.XMin
         c = part_box.Center.y
-        x0, x1 = sorted((face + sign * PLUG_GAP, face + sign * (PLUG_GAP + length)))
+        x0, x1 = sorted((face + sign * PROBE_GAP, face + sign * (PROBE_GAP + length)))
         return box(x0, x1, c - across / 2, c + across / 2, z0, z1)
     face = part_box.YMax if sign > 0 else part_box.YMin
     c = part_box.Center.x
-    y0, y1 = sorted((face + sign * PLUG_GAP, face + sign * (PLUG_GAP + length)))
+    y0, y1 = sorted((face + sign * PROBE_GAP, face + sign * (PROBE_GAP + length)))
     return box(c - across / 2, c + across / 2, y0, y1, z0, z1)
 
 
-def access_probes(parts, board_box, seat, tray_bottom):
+def access_probes(parts, board_box, seat):
     """The shapes that must reach the parts from outside the tray, by name."""
     probes = []
     for part in parts:
-        shape, found = part['shape'], part['shape'].BoundBox
-        if part['label'].startswith('XIAO'):
-            for solid in shape.Solids:
-                b = solid.BoundBox
-                dims = sorted((b.XLength, b.YLength, b.ZLength))
-                if abs(dims[2] - RESET_BUTTON[0]) < 0.15 and abs(dims[1] - RESET_BUTTON[1]) < 0.15:
-                    pin = Part.makeCylinder(0.5, b.ZMin - 0.05 - (tray_bottom - 1),
-                                            Vector(b.Center.x, b.Center.y, tray_bottom - 1))
-                    probes.append(('pin to the reset button', pin))
-            # The port's shell is the module's lowest part.
-            port = min(shape.Solids, key=lambda solid: solid.BoundBox.ZMin).BoundBox
-            mid = port.ZMin + PORT_CENTER
-            grip = outward_box(found, outer_side(found, board_box), 15, PLUG_GRIP[0],
-                               mid - PLUG_GRIP[1] / 2, mid + PLUG_GRIP[1] / 2)
-            probes.append(('USB-C plug', grip))
+        found = part['shape'].BoundBox
         if part['label'].startswith('SSSS811101'):
             tip = outward_box(found, outer_side(found, board_box), FINGERTIP[1], FINGERTIP[0],
                               found.ZMin, min(found.ZMax, seat))
@@ -243,7 +221,7 @@ def main():
             if 'mounting_hole' in fp['lib']:
                 standoff = Part.makeCylinder(max(fp['holes']) / 2, depth, Vector(fp['x'], fp['y'], seat - depth))
                 parts.append({'ref': fp['ref'] + ' below', 'label': 'standoff', 'shape': standoff})
-        probes = access_probes(parts, board.BoundBox, seat, tray.BoundBox.ZMin)
+        probes = access_probes(parts, board.BoundBox, seat)
         parts.append({'ref': 'tray', 'label': 'tray', 'shape': tray, 'faces': tray.Faces})
         parts.append({'ref': 'board', 'label': 'board', 'shape': outline_prism(board)})
         for probe_name, probe in probes:

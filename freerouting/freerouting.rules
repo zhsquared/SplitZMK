@@ -3,7 +3,7 @@
     fortyfive_degree
   )
   (autoroute_settings
-    (fanout off)
+    (fanout on)
     (autoroute on)
     (postroute on)
     (vias on)
@@ -16,6 +16,12 @@
       (preferred_direction vertical)
       (preferred_direction_trace_costs 1.0)
       (against_preferred_direction_trace_costs 2.5)
+    )
+    (layer_rule In2.Cu
+      (active on)
+      (preferred_direction vertical)
+      (preferred_direction_trace_costs 1.5)
+      (against_preferred_direction_trace_costs 3.0)
     )
     (layer_rule B.Cu
       (active on)
@@ -37,6 +43,12 @@
   (padstack "Via[0-1]_560:300_um"
     (shape
       (circle F.Cu 560.0 0.0 0.0)
+    )
+    (shape
+      (circle In1.Cu 560.0 0.0 0.0)
+    )
+    (shape
+      (circle In2.Cu 560.0 0.0 0.0)
     )
     (shape
       (circle B.Cu 560.0 0.0 0.0)
