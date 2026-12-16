@@ -36,7 +36,7 @@ PLACED = {
     ('led_1206_reverse', 'green'): ('XINGLIGHT XL-3216UGC-FB green, reverse mount', 'C3646937'),
     ('led_1206_reverse', 'blue'): ('XINGLIGHT XL-3216UBC-FB blue, reverse mount', 'C3646941'),
     ('passive_0603', '10uH'): ('Taiyo Yuden LBMF1608T100K 10 µH, 80 mA', 'C87216'),
-    ('passive_0603', '4.7uF'): ('4.7 µF 0603, X7R, 10 V (Murata GRM188Z71A475ME15D)', 'C3835885'),
+    ('passive_0603', '4.7uF'): ('4.7 µF 0603, X7R, 10 V (Murata GRM188Z71A475KE15D)', 'C913474'),
     ('passive_0402', '12pF'): ('12 pF 0402, C0G, 50 V', 'C1547'),
     ('passive_0402', '100nF'): ('100 nF 0402, X7R, 25 V (Yageo CC0402KRX7R8BB104)', 'C105883'),
     ('passive_0402', '1uF'): ('1 µF 0402, X7S, 16 V (Murata GRM155C71C105KE11D)', 'C576449'),
