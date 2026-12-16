@@ -1,8 +1,9 @@
 {
     "scripts": {
         "postinstall": "git submodule update --init --recursive --remote",
-        "build": "ergogen ./ergogen/ --output ./ --clear && npx @jscad/cli cases/splitzmk_bottom_tray.jscad -of stla -o cases/splitzmk_bottom_tray.stl",
-        "debug": "ergogen ./ergogen/ --output ./ --clear --debug && npx @jscad/cli cases/splitzmk_bottom_tray.jscad -of stla -o cases/splitzmk_bottom_tray.stl",
+        "build": "ergogen ./ergogen/ --output ./ --clear && npm run stl",
+        "debug": "ergogen ./ergogen/ --output ./ --clear --debug && npm run stl",
+        "stl": "for case in cases/*.jscad; do npx @jscad/cli \"$case\" -of stla -o \"${case%.jscad}.stl\" || exit 1; done",
         "watch:build": "nodemon -e yaml,js -x \"npm run build\"",
         "watch:debug": "nodemon -e yaml,js -x \"npm run debug\""
     },

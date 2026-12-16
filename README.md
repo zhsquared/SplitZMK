@@ -24,7 +24,7 @@ SplitZMK starts from [Corney Island](https://github.com/ceoloide/corney-island) 
 - [Verification](docs/verification.md): everything that has to be right for a half to work, what checks it before the parts are bought, and what's still open.
 - [Routing export notes](kibot/DSN_EXPORT.md): how boards go to Freerouting and back.
 - [`firmware/`](firmware/): the ZMK firmware: shield, keymap and settings.
-- Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/) with JLCPCB's parts and placement files, [plate outlines](outlines/), [bottom tray](cases/). [`kibot/print_1to1.sh`](kibot/print_1to1.sh) prints the boards and plate at actual size.
+- Generated outputs: [KiCad boards](pcbs/), [Gerber archives](gerbers/) with JLCPCB's parts and placement files, [plate outlines](outlines/), [trays](cases/) to print. [`kibot/print_1to1.sh`](kibot/print_1to1.sh) prints the boards and plate at actual size.
 
 ## Boards
 
@@ -34,7 +34,7 @@ SplitZMK has a left and a right PCB, `splitzmk_left` and `splitzmk_right`; Ergog
 
 Each board is single-sided. The switches, the thumbstick, an Alps SKRHADE010 5-way switch and the 5-way's five diodes sit on top. The thumbstick fits a C&K THB001P or an Alps RKJXV122400R. The hot-swap sockets, the key diodes, the power switch and the stick's axis filters sit on the bottom, with two pads for the battery leads. A Seeed XIAO nRF52840 is soldered flat to the bottom by its edge pads, under the 5-way, with its USB-C port on the board's bottom edge; it hangs 4.55 mm below the board, USB-C included.
 
-The plates and bottom tray are generated for the left hand; flip them, or mirror the tray in the slicer, for the right.
+The plates are generated for the left hand; flip them for the right. Each half has its own tray, `cases/splitzmk_left_tray.stl` and `cases/splitzmk_right_tray.stl`: the right XIAO is the same part as the left, not a mirror image, so the right tray isn't the left one mirrored. A tray's floor sits 5 mm below the board, which holds the XIAO and, under the sockets, a 2.5 mm battery; its walls have openings for the USB-C port and the power switch, and its floor a pin hole up to the XIAO's reset button.
 
 | Left, top | Right, top |
 | --- | --- |
@@ -57,7 +57,7 @@ npm ci --ignore-scripts
 
 Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the assembled board: switches, Kailh sockets, keycaps, the XIAO, the thumbstick, the 5-way switch, the power switch, diodes and filter parts.
 
-- **Where the models come from:** KiCad's own library (`${KICAD9_3DMODEL_DIR}`) for the diodes and 0603 parts. SplitZMK's own models, the thumbstick, its 10 mm cap and the Choc keycap, are in [`models/`](models/), drawn from their datasheets by [`models/make_models.sh`](models/make_models.sh) (FreeCAD) from the dimensions in [`models/parts.py`](models/parts.py). The rest are from their makers, through the `SPLITZMK_3DMODELS` path variable. They keep their makers' licenses, so they aren't committed.
+- **Where the models come from:** KiCad's own library (`${KICAD9_3DMODEL_DIR}`) for the diodes and 0603 parts. SplitZMK's own models, the thumbstick, its 10 mm cap, the Choc keycap and a 1 mm cube the battery's footprint scales to its size, are in [`models/`](models/), drawn from their datasheets by [`models/make_models.sh`](models/make_models.sh) (FreeCAD) from the dimensions in [`models/parts.py`](models/parts.py); it also writes the stick cap to print, in [`models/print/`](models/print/). The 5-way's stem and cap are Harite's, stacked into one model by `fetch_3d_models.sh`. The rest are from their makers, through the `SPLITZMK_3DMODELS` path variable. They keep their makers' licenses, so they aren't committed.
 - **Fetching them:** [`fetch_3d_models.sh`](fetch_3d_models.sh) downloads them into a `3D models` folder beside the repository, or into `$SPLITZMK_3DMODELS` if it's set.
 - **Making KiCad find them:** point the `SPLITZMK_3DMODELS` path variable at that folder (Preferences > Configure Paths).
 - **The stick:** C&K publishes no THB001P model we could download, so `models/thb001p.step` is drawn from its datasheet drawing (C&K THB Series datasheet, p. C-11): body, pots, push switch and shaft, upright.

@@ -20,7 +20,7 @@ Use the editor to change the configuration and inspect generated geometry. Brows
 | `points` | Key matrix (its lower row holds the thumb keys), the joystick spot with the stick, XIAO and 5-way positions, screw positions, and the mirror that makes the right half |
 | `outlines` | PCB perimeter, switch cutouts, plates, mounting holes, and case profiles |
 | `pcbs` | Footprints, pin assignments, and the board definitions |
-| `cases` | Extrusions and cutouts for the bottom tray |
+| `cases` | Extrusions and cutouts for the trays, one per half |
 
 The source points are the left half, and `points.mirror` adds the right half as `mirror_` points. Every filter excludes the `mirror_` points, so outlines, plates and `splitzmk_left` use the left half only. `splitzmk_right` reuses each left footprint block through a YAML anchor with `asym: clone`, which places it on the mirrored points, and takes its outline from the `_right` outline parts, which repeat the left parts with `asym: clone`.
 
@@ -53,7 +53,7 @@ This runs Ergogen on the `ergogen/` directory and converts the generated bottom 
 | --- | --- |
 | Keyboard and plate KiCad PCBs | `pcbs/` |
 | SVG and DXF outlines | `outlines/` |
-| JSCAD and STL bottom tray | `cases/` |
+| JSCAD and STL trays | `cases/` |
 
 For extra debug outputs, use `npm run debug`. To regenerate when YAML or JavaScript changes, use `npm run watch:build` or `npm run watch:debug`.
 
@@ -111,7 +111,7 @@ The batch continues after individual board failures and can exit with status zer
 | [`ergogen/`](../ergogen/) | Parametric source and footprint scripts |
 | [`pcbs/`](../pcbs/) | KiCad boards, projects, and custom rules |
 | [`outlines/`](../outlines/) | Generated SVG/DXF geometry |
-| [`cases/`](../cases/) | Generated tray source and STL |
+| [`cases/`](../cases/) | Generated tray sources and STL files |
 | [`docs/`](../docs/) | Generation guide, build guide, images |
 | [`gerbers/`](../gerbers/) | Fabrication archives; check their routing/DRC status |
 | [`kibot/`](../kibot/) | KiCad export/import, validation, and KiBot configuration |
