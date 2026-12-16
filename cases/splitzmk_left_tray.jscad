@@ -6,12 +6,6 @@ function _bottom_case_walls_extrude_7_6_outline_fn(){
 }
 
 
-function _usb_wall_cutout_extrude_7_6_outline_fn(){
-    return new CSG.Path2D([[112.5,-111.95],[125.5,-111.95]]).appendPoint([125.5,-107.05]).appendPoint([112.5,-107.05]).appendPoint([112.5,-111.95]).close().innerToCAG()
-.extrude({ offset: [0, 0, 7.6] });
-}
-
-
 function _power_switch_wall_cutout_extrude_7_6_outline_fn(){
     return new CSG.Path2D([[88.05,-92],[92.95,-92]]).appendPoint([92.95,-83]).appendPoint([88.05,-83]).appendPoint([88.05,-92]).close().innerToCAG()
 .extrude({ offset: [0, 0, 7.6] });
@@ -35,12 +29,6 @@ function _screws_extrude_1_outline_fn(){
 ).union(
     CAG.circle({"center":[109.5,-48],"radius":1.1})
 ).extrude({ offset: [0, 0, 1] });
-}
-
-
-function _reset_hole_extrude_1_outline_fn(){
-    return CAG.circle({"center":[113.28,-107.55],"radius":1})
-.extrude({ offset: [0, 0, 1] });
 }
 
 
@@ -72,7 +60,7 @@ function _battery_ribs_extrude_1_outline_fn(){
             
 
                 // creating part 1 of case splitzmk_left_tray
-                let splitzmk_left_tray__part_1 = _usb_wall_cutout_extrude_7_6_outline_fn();
+                let splitzmk_left_tray__part_1 = _power_switch_wall_cutout_extrude_7_6_outline_fn();
 
                 // make sure that rotations are relative
                 let splitzmk_left_tray__part_1_bounds = splitzmk_left_tray__part_1.getBounds();
@@ -88,7 +76,7 @@ function _battery_ribs_extrude_1_outline_fn(){
             
 
                 // creating part 2 of case splitzmk_left_tray
-                let splitzmk_left_tray__part_2 = _power_switch_wall_cutout_extrude_7_6_outline_fn();
+                let splitzmk_left_tray__part_2 = _bottom_case_outer_outline_extrude_1_outline_fn();
 
                 // make sure that rotations are relative
                 let splitzmk_left_tray__part_2_bounds = splitzmk_left_tray__part_2.getBounds();
@@ -99,12 +87,12 @@ function _battery_ribs_extrude_1_outline_fn(){
                 splitzmk_left_tray__part_2 = translate([splitzmk_left_tray__part_2_x, splitzmk_left_tray__part_2_y, 0], splitzmk_left_tray__part_2);
 
                 splitzmk_left_tray__part_2 = translate([-75,0,0], splitzmk_left_tray__part_2);
-                result = result.subtract(splitzmk_left_tray__part_2);
+                result = result.union(splitzmk_left_tray__part_2);
                 
             
 
                 // creating part 3 of case splitzmk_left_tray
-                let splitzmk_left_tray__part_3 = _bottom_case_outer_outline_extrude_1_outline_fn();
+                let splitzmk_left_tray__part_3 = _screws_extrude_1_outline_fn();
 
                 // make sure that rotations are relative
                 let splitzmk_left_tray__part_3_bounds = splitzmk_left_tray__part_3.getBounds();
@@ -115,12 +103,12 @@ function _battery_ribs_extrude_1_outline_fn(){
                 splitzmk_left_tray__part_3 = translate([splitzmk_left_tray__part_3_x, splitzmk_left_tray__part_3_y, 0], splitzmk_left_tray__part_3);
 
                 splitzmk_left_tray__part_3 = translate([-75,0,0], splitzmk_left_tray__part_3);
-                result = result.union(splitzmk_left_tray__part_3);
+                result = result.subtract(splitzmk_left_tray__part_3);
                 
             
 
                 // creating part 4 of case splitzmk_left_tray
-                let splitzmk_left_tray__part_4 = _screws_extrude_1_outline_fn();
+                let splitzmk_left_tray__part_4 = _battery_ribs_extrude_1_outline_fn();
 
                 // make sure that rotations are relative
                 let splitzmk_left_tray__part_4_bounds = splitzmk_left_tray__part_4.getBounds();
@@ -130,40 +118,8 @@ function _battery_ribs_extrude_1_outline_fn(){
                 splitzmk_left_tray__part_4 = rotate([0,0,0], splitzmk_left_tray__part_4);
                 splitzmk_left_tray__part_4 = translate([splitzmk_left_tray__part_4_x, splitzmk_left_tray__part_4_y, 0], splitzmk_left_tray__part_4);
 
-                splitzmk_left_tray__part_4 = translate([-75,0,0], splitzmk_left_tray__part_4);
-                result = result.subtract(splitzmk_left_tray__part_4);
-                
-            
-
-                // creating part 5 of case splitzmk_left_tray
-                let splitzmk_left_tray__part_5 = _reset_hole_extrude_1_outline_fn();
-
-                // make sure that rotations are relative
-                let splitzmk_left_tray__part_5_bounds = splitzmk_left_tray__part_5.getBounds();
-                let splitzmk_left_tray__part_5_x = splitzmk_left_tray__part_5_bounds[0].x + (splitzmk_left_tray__part_5_bounds[1].x - splitzmk_left_tray__part_5_bounds[0].x) / 2
-                let splitzmk_left_tray__part_5_y = splitzmk_left_tray__part_5_bounds[0].y + (splitzmk_left_tray__part_5_bounds[1].y - splitzmk_left_tray__part_5_bounds[0].y) / 2
-                splitzmk_left_tray__part_5 = translate([-splitzmk_left_tray__part_5_x, -splitzmk_left_tray__part_5_y, 0], splitzmk_left_tray__part_5);
-                splitzmk_left_tray__part_5 = rotate([0,0,0], splitzmk_left_tray__part_5);
-                splitzmk_left_tray__part_5 = translate([splitzmk_left_tray__part_5_x, splitzmk_left_tray__part_5_y, 0], splitzmk_left_tray__part_5);
-
-                splitzmk_left_tray__part_5 = translate([-75,0,0], splitzmk_left_tray__part_5);
-                result = result.subtract(splitzmk_left_tray__part_5);
-                
-            
-
-                // creating part 6 of case splitzmk_left_tray
-                let splitzmk_left_tray__part_6 = _battery_ribs_extrude_1_outline_fn();
-
-                // make sure that rotations are relative
-                let splitzmk_left_tray__part_6_bounds = splitzmk_left_tray__part_6.getBounds();
-                let splitzmk_left_tray__part_6_x = splitzmk_left_tray__part_6_bounds[0].x + (splitzmk_left_tray__part_6_bounds[1].x - splitzmk_left_tray__part_6_bounds[0].x) / 2
-                let splitzmk_left_tray__part_6_y = splitzmk_left_tray__part_6_bounds[0].y + (splitzmk_left_tray__part_6_bounds[1].y - splitzmk_left_tray__part_6_bounds[0].y) / 2
-                splitzmk_left_tray__part_6 = translate([-splitzmk_left_tray__part_6_x, -splitzmk_left_tray__part_6_y, 0], splitzmk_left_tray__part_6);
-                splitzmk_left_tray__part_6 = rotate([0,0,0], splitzmk_left_tray__part_6);
-                splitzmk_left_tray__part_6 = translate([splitzmk_left_tray__part_6_x, splitzmk_left_tray__part_6_y, 0], splitzmk_left_tray__part_6);
-
-                splitzmk_left_tray__part_6 = translate([-75,0,1], splitzmk_left_tray__part_6);
-                result = result.union(splitzmk_left_tray__part_6);
+                splitzmk_left_tray__part_4 = translate([-75,0,1], splitzmk_left_tray__part_4);
+                result = result.union(splitzmk_left_tray__part_4);
                 
             
                     return result;
