@@ -69,11 +69,12 @@ Every footprint links a 3D model, so KiCad's 3D viewer and STEP export show the 
 ZMK v0.3 firmware for the XIAO nRF52840 (ZMK board `seeeduino_xiao_ble`) is in [`firmware/`](firmware/):
 
 - [`firmware/boards/shields/splitzmk/`](firmware/boards/shields/splitzmk/): the shield. It holds the key matrix, the thumbsticks, the 5-way switches, the left/right split, and battery reporting through the XIAO's divider.
+- [`firmware/boards/arm/splitzmk/`](firmware/boards/arm/splitzmk/): ZMK boards `splitzmk_left` and `splitzmk_right` for the next board, with the nRF52840 on the PCB in an Ebyte E73 module. They share the shield's matrix transform, split settings and keymap, and set the module's own pins: the key matrix, the stick, a MAX17048 fuel gauge on I2C for battery reporting, an RGB status LED and the reset pin. The PCB for them isn't built yet.
 - [`firmware/splitzmk.keymap`](firmware/splitzmk.keymap): the keymap.
 - [`firmware/splitzmk.conf`](firmware/splitzmk.conf): settings (pointing, the stick driver, sleep, battery levels).
-- [`firmware/west.yml`](firmware/west.yml): ZMK, plus [zmk-joystick](https://github.com/FredForte/zmk-joystick) for its `analog-axis-hires` stick driver.
+- [`firmware/west.yml`](firmware/west.yml): ZMK, plus [zmk-joystick](https://github.com/FredForte/zmk-joystick) for its `analog-axis-hires` stick driver and, for the E73 boards' status LED, [zmk-rgbled-widget](https://github.com/caksoylar/zmk-rgbled-widget)'s ZMK v0.3 branch.
 
-The [Firmware workflow](.github/workflows/firmware.yml) builds it on every push that changes `firmware/`. The `firmware` artifact on the run's page holds one `.uf2` file per half, plus `settings_reset`. The `-logging` builds of each half also log over USB serial, for the [hardware test](docs/hardware-test.md).
+The [Firmware workflow](.github/workflows/firmware.yml) builds it on every push that changes `firmware/`. The `firmware` artifact on the run's page holds one `.uf2` file per half, plus `settings_reset`, for the XIAO and for the E73 boards. The `-logging` builds of each half also log over USB serial, for the [hardware test](docs/hardware-test.md).
 
 The [keymap tests](docs/keymap-tests.md) run the keymap with simulated key presses (home-row mods, layers, mouse keys, the 5-ways) and check the keys it sends: `firmware/tests/run.sh`. The Firmware workflow runs them too.
 
