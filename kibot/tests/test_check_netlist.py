@@ -12,6 +12,7 @@ import check_netlist
 ROOT = Path(__file__).resolve().parents[2]
 LEFT = ROOT / 'pcbs/splitzmk_left.kicad_pcb'
 RIGHT = ROOT / 'pcbs/splitzmk_right.kicad_pcb'
+BOARD_DTSI = 'boards/arm/splitzmk/splitzmk.dtsi'
 
 
 class NetlistCheckTest(unittest.TestCase):
@@ -45,11 +46,11 @@ class NetlistCheckTest(unittest.TestCase):
             self.assertIn('diode D4 points the wrong way', self.problems())
 
     def test_swapped_rows(self):
-        firmware = self.firmware('boards/shields/splitzmk/splitzmk.dtsi',
-                                 '= <&xiao_d 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>\n'
-                                 '            , <&xiao_d 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>',
-                                 '= <&xiao_d 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>\n'
-                                 '            , <&xiao_d 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>')
+        firmware = self.firmware(BOARD_DTSI,
+                                 '= <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>\n'
+                                 '            , <&gpio0 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>',
+                                 '= <&gpio0 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>\n'
+                                 '            , <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>')
         self.assertIn('pinky_home is row 0 but sits below pinky_top', self.problems(firmware=firmware))
 
     def test_swapped_transform_columns(self):
@@ -64,24 +65,35 @@ class NetlistCheckTest(unittest.TestCase):
         self.assertIn('5-way B points up but types &kp DOWN', self.problems(LEFT, firmware))
 
     def test_stick_on_the_wrong_adc_channel(self):
-        firmware = self.firmware('boards/shields/splitzmk/splitzmk.dtsi',
-                                 'io-channels = <&adc 1>;', 'io-channels = <&adc 2>;')
-        self.assertIn('stick X: the board reads it on P0.02 (AIN0), the firmware on AIN1',
+        firmware = self.firmware(BOARD_DTSI, 'io-channels = <&adc 0>;', 'io-channels = <&adc 1>;')
+        self.assertIn('stick X: the board reads it on P0.04 (AIN2), the firmware on AIN3',
                       self.problems(firmware=firmware))
 
     def test_stick_power_on_the_wrong_pin(self):
-        firmware = self.firmware('boards/shields/splitzmk/splitzmk.dtsi',
-                                 'avdd-gpios = <&gpio0 10 GPIO_ACTIVE_HIGH>;\n            in-min = <100>;\n'
-                                 '            in-max = <3995>;\n            in-deadzone = <75>;\n'
-                                 '            in-calib-cycle = <50>;\n            curve-exp-pct = <300>;\n'
-                                 '            out-min = <(-15)>;\n            out-max = <15>;\n'
-                                 '            // Relative',
-                                 'avdd-gpios = <&gpio0 9 GPIO_ACTIVE_HIGH>;\n            in-min = <100>;\n'
-                                 '            in-max = <3995>;\n            in-deadzone = <75>;\n'
-                                 '            in-calib-cycle = <50>;\n            curve-exp-pct = <300>;\n'
-                                 '            out-min = <(-15)>;\n            out-max = <15>;\n'
-                                 '            // Relative')
+        firmware = self.firmware(BOARD_DTSI,
+                                 'io-channels = <&adc 0>;\n            avdd-gpios = <&gpio1 9 GPIO_ACTIVE_HIGH>;',
+                                 'io-channels = <&adc 0>;\n            avdd-gpios = <&gpio0 9 GPIO_ACTIVE_HIGH>;')
         self.assertIn('stick X: pots powered from JOY_PWR, firmware drives P0.09', self.problems(firmware=firmware))
+
+    def test_led_on_the_wrong_pin(self):
+        firmware = self.firmware(BOARD_DTSI, 'gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;',
+                                 'gpios = <&gpio0 12 GPIO_ACTIVE_HIGH>;')
+        self.assertIn('power: status LED green: from P0.12 to ground, through a resistor',
+                      self.problems(firmware=firmware))
+
+    def test_wrong_charge_current_resistor(self):
+        footprints = check_netlist.load_board(LEFT)
+        iset = next(fp for fp in footprints if fp.value == '3.9k')
+        iset.value = '2.2k'
+        with mock.patch.object(check_netlist, 'load_board', return_value=footprints):
+            self.assertIn('power: charger ISET: 1 resistor(s) to ground, 2.2k; wanted 3.9k', self.problems())
+
+    def test_swapped_usb_pair(self):
+        footprints = check_netlist.load_board(LEFT)
+        header = next(fp for fp in footprints if 'conn_pico_ezmate' in fp.lib and '4' in fp.pads)
+        header.pads['2'], header.pads['3'] = header.pads['3'], header.pads['2']
+        with mock.patch.object(check_netlist, 'load_board', return_value=footprints):
+            self.assertIn('power: USB header: pins 1 to 4 on VBUS, USB_D+, USB_D-, GND', self.problems())
 
 
 if __name__ == '__main__':
