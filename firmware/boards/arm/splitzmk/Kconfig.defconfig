@@ -1,0 +1,37 @@
+# The left half connects to the host and to the right half.
+if BOARD_SPLITZMK_LEFT
+
+config BOARD
+    default "splitzmk_left"
+
+config ZMK_KEYBOARD_NAME
+    default "SplitZMK"
+
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
+
+endif # BOARD_SPLITZMK_LEFT
+
+if BOARD_SPLITZMK_RIGHT
+
+config BOARD
+    default "splitzmk_right"
+
+endif # BOARD_SPLITZMK_RIGHT
+
+if BOARD_SPLITZMK_LEFT || BOARD_SPLITZMK_RIGHT
+
+config ZMK_SPLIT
+    default y
+
+config BT_CTLR
+    default BT
+
+if USB_DEVICE_STACK
+
+config USB_NRFX
+    default y
+
+endif # USB_DEVICE_STACK
+
+endif # BOARD_SPLITZMK_LEFT || BOARD_SPLITZMK_RIGHT

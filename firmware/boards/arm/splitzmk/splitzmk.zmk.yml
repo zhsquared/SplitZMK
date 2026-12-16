@@ -1,0 +1,14 @@
+file_format: "1"
+id: splitzmk_e73
+name: SplitZMK (E73)
+type: board
+arch: arm
+url: https://github.com/zhsquared/SplitZMK
+features:
+  - keys
+outputs:
+  - usb
+  - ble
+siblings:
+  - splitzmk_left
+  - splitzmk_right

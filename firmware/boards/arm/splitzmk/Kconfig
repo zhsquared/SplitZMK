@@ -1,0 +1,14 @@
+# The E73 module carries the radio regulator's inductors, so its DC-DC stage can run.
+config BOARD_ENABLE_DCDC
+    bool "Enable DCDC mode"
+    select SOC_DCDC_NRF52X
+    default y
+    depends on (BOARD_SPLITZMK_LEFT || BOARD_SPLITZMK_RIGHT)
+
+# The battery feeds VDDH and the board has the 10 uH inductor on DCCH, so the
+# high-voltage stage runs as a DC-DC converter too.
+config BOARD_ENABLE_DCDC_HV
+    bool "High voltage DCDC converter"
+    select SOC_DCDC_NRF52X_HV
+    default y
+    depends on (BOARD_SPLITZMK_LEFT || BOARD_SPLITZMK_RIGHT)

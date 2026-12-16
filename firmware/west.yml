@@ -6,6 +6,8 @@ manifest:
       url-base: https://github.com/FredForte
     - name: badjeff
       url-base: https://github.com/badjeff
+    - name: caksoylar
+      url-base: https://github.com/caksoylar
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -20,5 +22,10 @@ manifest:
     - name: zmk-analog-input-driver
       remote: badjeff
       revision: c145ba92368ba4db7deefbca45c3cb8876a8961f
+    # The status LED's battery, connection and layer blinks; its v0.3-branch,
+    # pinned to one commit.
+    - name: zmk-rgbled-widget
+      remote: caksoylar
+      revision: 8756cb7b8114069fa3c25c6f6c990f24988fceff
   self:
     path: firmware
