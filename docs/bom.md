@@ -26,7 +26,7 @@ Tools: a soldering iron and a multimeter.
 
 | Part | Per half | Total | Part number | LCSC | Where |
 | --- | --- | --- | --- | --- | --- |
-| PCB | 1 | 2 | `splitzmk_left`, `splitzmk_right` (JLCPCB, 5 minimum per design) | | |
+| PCB | 1 | 2 | `splitzmk_left`, `splitzmk_right` (JLCPCB, 5 minimum per design): 4 layers, 1.6 mm, ENIG, black mask, impedance control on the JLC04161H-7628 stackup; both inner layers are ground planes | | |
 | Switch plate (FR-4, 1.6 mm) | 1 | 2 | `frontplate` | | Top |
 | Backplate (FR-4, 1.0 mm) | 1 | 2 | `backplate` | | Bottom; not needed with the printed tray, whose floor takes its place |
 | Seeed XIAO nRF52840, no headers | 1 | 2 | Seeed [102010448](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010448/16652893) | | Back, soldered flat by its edge pads; its battery and NFC pads solder through holes from the top |
