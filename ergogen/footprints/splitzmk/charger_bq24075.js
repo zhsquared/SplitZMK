@@ -30,7 +30,8 @@
 
 module.exports = {
   params: {
-    designator: 'U',
+    // Written out as a string param: Ergogen reads a bare 'U' as its 1U unit, 19.05.
+    designator: { type: 'string', value: 'U' },
     side: 'B',
     box_3dmodel_filename: '',
     TS: { type: 'net', value: 'TS' },
