@@ -31,8 +31,8 @@ outputs:
       line_width: 0.1
       subtract_mask_from_silk: true
     layers:
-      - F.Cu
-      - B.Cu
+      # Every enabled copper layer: the halves' inner ground planes, and only F.Cu and B.Cu on the plates.
+      - copper
       - F.SilkS
       - B.SilkS
       - F.Mask
