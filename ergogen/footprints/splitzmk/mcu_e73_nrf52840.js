@@ -16,7 +16,7 @@
 //  as the manual's top view: pins 11 to 25 along the top edge (negative y),
 //  pins 1 to 10 down the right edge, pins 26 to 43 down the left edge, and the
 //  ceramic antenna at the bottom end. On the back, the footprint is the front one
-//  mirrored top to bottom, as the XIAO footprint does.
+//  mirrored top to bottom, as SplitZMK's other back-side footprints are.
 //
 //  A rule area keeps copper off every layer under the antenna end and
 //  antenna_clearance past it: Ebyte gives no keep-out drawing, so this follows
