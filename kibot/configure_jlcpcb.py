@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Apply JLCPCB two-layer, 1 oz, green-mask limits before DSN export.
-Source: https://jlcpcb.com/capabilities/pcb-capabilities/ (2026-10-07).
+"""Apply JLCPCB's board limits, and the TC2030 pads' clearance, before DSN export.
+Source: https://jlcpcb.com/capabilities/pcb-capabilities/ (2026-10-07); Tag-Connect's
+"Footprint for TC2030-IDC-NL" drawing, rev B, sheet 1, note 2.
 Routing defaults retain margin above fabrication minima. No DRC is suppressed.
 Existing .kicad_dru files are preserved; custom rules are created only if absent.
 """
@@ -45,6 +46,9 @@ custom_rules = """(version 1)
 (rule "JLCPCB NPTH minimum drill"
  (condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'")
  (constraint hole_size (min 0.5mm)))
+(rule "Tag-Connect TC2030 pads keep other copper 0.508 mm away"
+ (condition "A.memberOfFootprint('splitzmk:tag_connect_tc2030') && !B.memberOfFootprint('splitzmk:tag_connect_tc2030')")
+ (constraint clearance (min 0.508mm)))
 """
 rules = board.with_suffix(".kicad_dru")
 if rules.exists():
