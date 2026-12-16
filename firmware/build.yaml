@@ -19,3 +19,9 @@ include:
     artifact-name: splitzmk_right-logging
   - board: seeeduino_xiao_ble
     shield: settings_reset
+  # The next board: the nRF52840 on the PCB, in an Ebyte E73 module. Not yet on a
+  # PCB; the XIAO builds above are the ones to flash.
+  - board: splitzmk_left
+  - board: splitzmk_right
+  - board: splitzmk_left
+    shield: settings_reset
