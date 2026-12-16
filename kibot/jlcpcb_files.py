@@ -23,11 +23,35 @@ PLACED = {
     ('diode_sod123', '1N4148W'): ('1N4148W', 'C81598'),
     ('passive_0603', '1k'): ('1 kΩ 0603', 'C21190'),
     ('passive_0603', '1nF'): ('1 nF 0603, X7R, 50 V', 'C1588'),
+    ('mcu_e73_nrf52840', 'E73-2G4M08S1C'): ('Ebyte E73-2G4M08S1C nRF52840 module', 'C356849'),
+    ('charger_bq24075', 'BQ24075'): ('TI BQ24075RGTR charger', 'C15464'),
+    ('fuel_gauge_max17048', 'MAX17048'): ('Analog Devices MAX17048G+T10 fuel gauge', 'C2682616'),
+    ('crystal_fc135', '32.768kHz'): ('Epson Q13FC13500003 32.768 kHz, 9 pF, ±20 ppm', 'C99010'),
+    ('sot23', 'DMG2305UX'): ('Diodes DMG2305UX-7 P-MOSFET', 'C150470'),
+    ('sot23', '2N7002'): ('JSCJ 2N7002 N-MOSFET', 'C8545'),
+    ('conn_pico_ezmate', '78171-0002'): ('Molex 78171-0002 Pico-EZmate, 2 pins', 'C505023'),
+    ('conn_pico_ezmate', '78171-0004'): ('XKB X1224WRS-04-LPV01, Pico-EZmate fit, 4 pins', 'C528030'),
+    ('button_evqpuc', 'EVQPUC02K'): ('Panasonic EVQPUC02K side-pressed switch', 'C79174'),
+    ('led_1206_reverse', 'red'): ('XINGLIGHT XL-3216SURC-FB red, reverse mount', 'C3646938'),
+    ('led_1206_reverse', 'green'): ('XINGLIGHT XL-3216UGC-FB green, reverse mount', 'C3646937'),
+    ('led_1206_reverse', 'blue'): ('XINGLIGHT XL-3216UBC-FB blue, reverse mount', 'C3646941'),
+    ('passive_0603', '10uH'): ('Taiyo Yuden LBMF1608T100K 10 µH, 80 mA', 'C87216'),
+    ('passive_0603', '4.7uF'): ('4.7 µF 0603, X7R, 10 V (Murata GRM188Z71A475ME15D)', 'C3835885'),
+    ('passive_0402', '12pF'): ('12 pF 0402, C0G, 50 V', 'C1547'),
+    ('passive_0402', '100nF'): ('100 nF 0402, X7R, 25 V (Yageo CC0402KRX7R8BB104)', 'C105883'),
+    ('passive_0402', '1uF'): ('1 µF 0402, X7S, 16 V (Murata GRM155C71C105KE11D)', 'C576449'),
+    ('passive_0402', '100'): ('100 Ω 0402, 1%', 'C25076'),
+    ('passive_0402', '1k'): ('1 kΩ 0402, 1%', 'C11702'),
+    ('passive_0402', '1.5k'): ('1.5 kΩ 0402, 1%', 'C25867'),
+    ('passive_0402', '3.9k'): ('3.9 kΩ 0402, 1%', 'C51721'),
+    ('passive_0402', '10k'): ('10 kΩ 0402, 1%', 'C25744'),
+    ('passive_0402', '47k'): ('47 kΩ 0402, 1%', 'C25792'),
+    ('passive_0402', '100k'): ('100 kΩ 0402, 1%', 'C25741'),
 }
 # Not in JLCPCB's assembly library: soldered by hand.
-BY_HAND = {'five_way_skrh', 'joystick_rkjxv_thb', 'mcu_xiao_nrf52840', 'power_switch_ssss811101'}
+BY_HAND = {'five_way_skrh', 'joystick_rkjxv_thb', 'power_switch_ssss811101'}
 # Pads, holes and text: nothing to place.
-NOTHING = {'battery_pads', 'mounting_hole_npth', 'silk_text'}
+NOTHING = {'mounting_hole_npth', 'silk_text'}
 
 
 def positions(board):
