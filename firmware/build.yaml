@@ -1,5 +1,6 @@
-# Build matrix for .github/workflows/firmware.yml. ZMK v0.3 names the XIAO
-# nRF52840 board `seeeduino_xiao_ble`.
+# Build matrix for .github/workflows/firmware.yml: the PCBs' own boards, and the
+# Seeed XIAO nRF52840 shield (ZMK v0.3 names the XIAO `seeeduino_xiao_ble`) for the
+# breadboard test.
 ---
 include:
   - board: seeeduino_xiao_ble
@@ -19,8 +20,7 @@ include:
     artifact-name: splitzmk_right-logging
   - board: seeeduino_xiao_ble
     shield: settings_reset
-  # The next board: the nRF52840 on the PCB, in an Ebyte E73 module. Not yet on a
-  # PCB; the XIAO builds above are the ones to flash.
+  # The PCBs: the nRF52840 in an Ebyte E73 module.
   - board: splitzmk_left
   - board: splitzmk_right
   - board: splitzmk_left
