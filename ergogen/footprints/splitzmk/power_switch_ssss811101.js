@@ -17,6 +17,8 @@
 //    the side to place the switch on, either F or B.
 //  from, to: nets of terminal 3 and of the common terminal 2. The switch is on
 //    when the slider sits at the terminal 3 end, marked ON.
+//  off: default is no net
+//    the net of terminal 1, which the common meets when the switch is off.
 //  switch_3dmodel_filename: default is ''
 //    the 3D model, quoted, for example '"${VAR}/model.step"'; none if empty.
 //  switch_3dmodel_xyz_offset, switch_3dmodel_xyz_rotation: default [0, 0, 0]
@@ -28,6 +30,7 @@ module.exports = {
     side: 'B',
     from: { type: 'net', value: 'BAT_P' },
     to: { type: 'net', value: 'RAW' },
+    off: { type: 'net', value: '' },
     switch_3dmodel_filename: '',
     switch_3dmodel_xyz_offset: [0, 0, 0],
     switch_3dmodel_xyz_rotation: [0, 0, 0],
@@ -45,7 +48,7 @@ module.exports = {
       (rotate (xyz ${p.switch_3dmodel_xyz_rotation.join(' ')}))
     )` : ''
     const terminal = (number, ty, net) => `
-    (pad "${number}" smd roundrect (at -1.75 ${y(ty)} ${p.r}) (size 1.5 0.7) (layers "${s}.Cu" "${s}.Paste" "${s}.Mask") (roundrect_rratio 0.15) ${net ? net.str : ''})`
+    (pad "${number}" smd roundrect (at -1.75 ${y(ty)} ${p.r}) (size 1.5 0.7) (layers "${s}.Cu" "${s}.Paste" "${s}.Mask") (roundrect_rratio 0.15) ${net.str})`
     const tab = (tx, ty) => `
     (pad "" smd rect (at ${tx} ${ty} ${p.r}) (size 0.8 1) (layers "${s}.Cu" "${s}.Paste" "${s}.Mask"))`
     const hole = ty => `
@@ -61,7 +64,7 @@ module.exports = {
     (fp_text user "OFF" (at 0 ${y(5)} ${p.r}) (layer "${s}.SilkS") (effects (font (size 1 1) (thickness 0.15))${justify}))
     (fp_rect (start -1.3 -3.35) (end 1.3 3.35) (stroke (width 0.1) (type solid)) (fill none) (layer "${s}.Fab"))
     (fp_rect (start 1.3 ${y(-1.25)}) (end 2.8 ${y(0.05)}) (stroke (width 0.1) (type solid)) (fill none) (layer "${s}.Fab"))
-    (fp_rect (start -2.75 -4.4) (end 3.05 4.4) (stroke (width 0.05) (type solid)) (fill none) (layer "${s}.CrtYd"))${terminal('1', 2.25, null)}${terminal('2', -0.75, p.to)}${terminal('3', -2.25, p.from)}${tab(-1.1, -3.65)}${tab(1.1, -3.65)}${tab(-1.1, 3.65)}${tab(1.1, 3.65)}${hole(-1.5)}${hole(1.5)}${model}
+    (fp_rect (start -2.75 -4.4) (end 3.05 4.4) (stroke (width 0.05) (type solid)) (fill none) (layer "${s}.CrtYd"))${terminal('1', 2.25, p.off)}${terminal('2', -0.75, p.to)}${terminal('3', -2.25, p.from)}${tab(-1.1, -3.65)}${tab(1.1, -3.65)}${tab(-1.1, 3.65)}${tab(1.1, 3.65)}${hole(-1.5)}${hole(1.5)}${model}
   )
 `
   }
