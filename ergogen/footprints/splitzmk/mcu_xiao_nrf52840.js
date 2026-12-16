@@ -88,10 +88,11 @@ module.exports = {
     pads += hole('18', 5.705, 9.237, p.NFC2)
 
     // Copper behind the chip antenna (ANT1 in Seeed's 3D model, x -3.4 to -0.2, y 8.6
-    // to 10.2) detunes it, so the face under the module keeps tracks 2 mm clear.
+    // to 10.2) detunes it, so the face under the module and both ground planes stay 2 mm
+    // clear. The far face can't: the 5-way above the module has a contact pad there.
     const corners = [[-5.4, 6.6], [1.8, 6.6], [1.8, 12.4], [-5.4, 12.4]]
     const antenna_keepout = `
-  (zone (net 0) (net_name "") (layers "${s}.Cu") (name "xiao_antenna") (hatch edge 0.5)
+  (zone (net 0) (net_name "") (layers "${s}.Cu" "In1.Cu" "In2.Cu") (name "xiao_antenna") (hatch edge 0.5)
     (connect_pads (clearance 0)) (min_thickness 0.25) (filled_areas_thickness no)
     (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))
     (fill (thermal_gap 0.5) (thermal_bridge_width 0.5))

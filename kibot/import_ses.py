@@ -30,6 +30,9 @@ def main(argv):
   board = pcbnew.LoadBoard(board_file)
   if not pcbnew.ImportSpecctraSES(board, session_file):
     raise RuntimeError('Could not import Specctra SES: ' + session_file)
+  # KiCad 9's command-line DRC can't refill zones, so the routed board is saved
+  # filled; unfilled ground planes would read as missing GND connections.
+  pcbnew.ZONE_FILLER(board).Fill(board.Zones())
   success = pcbnew.SaveBoard(output_file, board, True)
   if success:
     print('Saved output to ', output_file)
