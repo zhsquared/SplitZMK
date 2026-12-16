@@ -1,0 +1,26 @@
+/dts-v1/;
+#include "splitzmk.dtsi"
+
+#include <dt-bindings/zmk/input_transform.h>
+#include <input/processors.dtsi>
+
+/ {
+    model = "SplitZMK left";
+    compatible = "splitzmk,left";
+
+    // The left half is the central, so both sticks' listeners run here. The left
+    // stick scrolls; pushing it away from you scrolls up.
+    left_stick_listener: left_stick_listener {
+        compatible = "zmk,input-listener";
+        device = <&stick>;
+        input-processors
+            = <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>
+            , <&zip_xy_to_scroll_mapper>
+            , <&zip_scroll_scaler 1 40>
+            ;
+    };
+};
+
+&right_stick_listener {
+    status = "okay";
+};

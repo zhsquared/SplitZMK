@@ -1,0 +1,25 @@
+/dts-v1/;
+#include "splitzmk.dtsi"
+
+/ {
+    model = "SplitZMK right";
+    compatible = "splitzmk,right";
+};
+
+// The right half's columns follow the left half's five in the transform.
+&default_transform {
+    col-offset = <5>;
+};
+
+// The right board mounts the stick a half turn from the left's, so both axes flip.
+&stick_x {
+    invert-output;
+};
+
+&stick_y {
+    invert-output;
+};
+
+&right_stick_split {
+    device = <&stick>;
+};

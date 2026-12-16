@@ -1,0 +1,8 @@
+# SplitZMK's halves with the nRF52840 on the board, in an Ebyte E73 module.
+config BOARD_SPLITZMK_LEFT
+    bool "SplitZMK left half"
+    depends on SOC_NRF52840_QIAA
+
+config BOARD_SPLITZMK_RIGHT
+    bool "SplitZMK right half"
+    depends on SOC_NRF52840_QIAA

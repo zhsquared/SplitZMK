@@ -1,0 +1,12 @@
+identifier: splitzmk_right
+name: SplitZMK right half
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+supported:
+  - adc
+  - gpio
+  - i2c
+  - usb_device
+  - ble
