@@ -3,7 +3,7 @@ full tilt.
 
 Runs in FreeCAD's window, which kibot/review_3d.sh starts with this file. It imports
 the board's STEP export with every 3D model, puts the board's tray under it (see
-through, so the battery and the XIAO show), adds a copy of each stick's cap tilted to
+through, so the battery and the module show), adds a copy of each stick's cap tilted to
 the stick's full tilt toward the keycap it comes closest to, colors that copy red,
 and saves the scene as <board>.FCStd beside the inputs.
 """
