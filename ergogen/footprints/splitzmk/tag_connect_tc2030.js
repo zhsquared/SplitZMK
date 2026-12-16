@@ -10,9 +10,9 @@
 //  "Footprint for TC2030-IDC-NL" drawing, rev B (2019-12-05), sheet 1: pads
 //  0.787 mm on a 1.27 mm grid, non-plated alignment holes 0.991 mm, no solder
 //  paste on the pads (note 3), and no tracks or vias in the area between the
-//  pads (note 1). Note 2, no other copper within 0.020" (0.508 mm) of a pad,
+//  pads (note 1). Note 2, no other track within 0.020" (0.508 mm) of a pad,
 //  can't be a pad clearance: the pads are only 0.483 mm apart, so it's a board
-//  design rule where the pads are placed.
+//  design rule where the pads are placed, and a keep-out ring for the router.
 //  This is the no-legs version: the clip version's four 2.37 mm holes cost
 //  board space for a flash done once per half, and Tag-Connect's TC2030-CLIP
 //  holds the cable through the alignment holes instead (note 5).
@@ -58,13 +58,27 @@ module.exports = {
       pads += `
     (pad "" np_thru_hole circle (at ${hx} ${y(hy)} ${p.r}) (size 0.991 0.991) (drill 0.991) (layers "*.Cu" "*.Mask"))`
     }
-    const corners = [[-1.27, -0.635], [1.27, -0.635], [1.27, 0.635], [-1.27, 0.635]]
-    const keepout = `
+    // Notes 1 and 2 as keep-outs a router sees, leaving one straight corridor out of
+    // each pad for its own track. Freerouting holds tracks 0.2 mm off a keep-out, so
+    // the ring reaches 0.35 mm past the pads for note 2's 0.508 mm, and a corridor
+    // is 0.6 mm wide for a 0.15 mm track.
+    const ring_x = 1.27 + 0.3935 + 0.35
+    const ring_y = 0.635 + 0.3935 + 0.35
+    const lane = 0.3
+    const inner = 0.33
+    const boxes = [[-ring_x, -inner, ring_x, inner]]
+    for (const sign of [-1, 1]) {
+      const [y0, y1] = [sign * inner, sign * ring_y]
+      for (const [x0, x1] of [[-ring_x, -1.27 - lane], [-1.27 + lane, -lane], [lane, 1.27 - lane], [1.27 + lane, ring_x]]) {
+        boxes.push([x0, y0, x1, y1])
+      }
+    }
+    const keepout = boxes.map(([x0, y0, x1, y1]) => `
   (zone (net 0) (net_name "") (layers "${s}.Cu") (name "tc2030_pads") (hatch edge 0.5)
     (connect_pads (clearance 0)) (min_thickness 0.25) (filled_areas_thickness no)
     (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour allowed) (footprints allowed))
     (fill (thermal_gap 0.5) (thermal_bridge_width 0.5))
-    (polygon (pts ${corners.map(([cx, cy]) => `(xy ${p.eaxy(cx, flip * cy)})`).join(' ')})))`
+    (polygon (pts ${[[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([cx, cy]) => `(xy ${p.eaxy(cx, flip * cy)})`).join(' ')})))`).join('')
     return `
   (footprint "splitzmk:tag_connect_tc2030"
     (layer "${s}.Cu")
