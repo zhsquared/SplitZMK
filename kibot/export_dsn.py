@@ -2,6 +2,7 @@
 """Export native KiCad DSN, restoring source precision without moving geometry."""
 import argparse
 import os
+import re
 from pathlib import Path
 import tempfile
 
@@ -14,6 +15,8 @@ def main():
     parser.add_argument('-o', '--output', required=True)
     parser.add_argument('--keep-native-npth', action='store_true',
                         help='Retain KiCad NPTH margins instead of normalizing source-proven holes')
+    parser.add_argument('--routing-layer', action='append', default=[], metavar='LAYER',
+                        help='Offer a plane layer, such as In2.Cu, to the router as a signal layer')
     args = parser.parse_args()
     import pcbnew
 
@@ -29,6 +32,10 @@ def main():
         text, counts = restore(Path(temporary).read_text(), source)
         if not args.keep_native_npth:
             text, counts['npth_normalized'] = normalize_npth(text, source)
+        for layer in args.routing_layer:
+            text, found = re.subn(r'(\(layer ' + re.escape(layer) + r'\s+\(type )power\)', r'\1signal)', text)
+            if found != 1:
+                raise RuntimeError(f'{layer} is not a plane layer in the exported DSN')
         identifier = parse(text).children[1]
         name = str(target)
         if any(c.isspace() or c in '()"' for c in name):

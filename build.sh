@@ -6,11 +6,10 @@ plates="backplate frontplate"
 # Development toolchain shared with CI; override to test a specific image.
 kicad_auto_image="${ERGOGEN_DOCKER_IMAGE:-ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0}"
 freerouting_cli_image="$kicad_auto_image"
-# JLCPCB two-layer, 1 oz FR-4 minimum: 0.10 mm (100 um).
-# https://jlcpcb.com/help/article/jlcpcb-copper-weight
-# Temporarily disable neckdown and fanout while routing completion is investigated.
-# https://static.ceoloide.com/reports/corney-island-seed42-comparison-2026-10-20/index.html
-case "${FREEROUTING_NECKDOWN:-false}" in
+# Fanout, and neckdown to JLCPCB's 0.10 mm minimum (1 oz,
+# https://jlcpcb.com/help/article/jlcpcb-copper-weight), let the router escape the
+# module's and charger's fine-pitch pads; without them it leaves connections there.
+case "${FREEROUTING_NECKDOWN:-true}" in
     true) freerouting_automatic_neckdown=true; freerouting_neck_width_um=100 ;;
     false) freerouting_automatic_neckdown=false; freerouting_neck_width_um=0 ;;
     *) echo "FREEROUTING_NECKDOWN must be true or false." >&2; exit 1 ;;
@@ -102,9 +101,12 @@ build_board() {
     run_container "$kicad_auto_image" python3 kibot/configure_jlcpcb.py "pcbs/$board.kicad_pcb"
     # Unrouted connections are expected; retain the full pre-route report.
     run_container "$kicad_auto_image" kicad-cli pcb drc --format json --severity-all -o "reports/routing/$board-unrouted.json" "pcbs/$board.kicad_pcb"
-    # The XIAO's antenna keep-out is a rule area, which the hole-margin
-    # normalization rejects, so Freerouting gets KiCad's own hole margins.
-    run_container "$kicad_auto_image" kibot/export_dsn.py --keep-native-npth -b "pcbs/$board.kicad_pcb" -o "pcbs/$board.dsn"
+    # The module's antenna keep-out is a rule area, which the hole-margin
+    # normalization rejects, so Freerouting gets KiCad's own hole margins. With In2
+    # offered as a routing layer it completes both halves (on two plane layers it
+    # left 3 to 5 connections on the right) and puts no tracks there;
+    # import_ses.py fails a board that has any, so both stay solid ground.
+    run_container "$kicad_auto_image" kibot/export_dsn.py --keep-native-npth --routing-layer In2.Cu -b "pcbs/$board.kicad_pcb" -o "pcbs/$board.dsn"
     run_container "$kicad_auto_image" kibot -b "pcbs/$board.kicad_pcb" -c kibot/default.kibot.yaml
 
     # A failed run must not reuse an earlier routing result.
@@ -114,7 +116,7 @@ build_board() {
         -Dlog4j.configurationFile=freerouting/log4j2.xml -jar /opt/freerouting.jar \
         -de "pcbs/$board.dsn" -do "pcbs/$board.ses" -dr "./freerouting/$board.rules" \
         --user_data_path=./freerouting --gui.enabled=false \
-        --router.autorouter.max_passes=25 --router.fanout.enabled=false \
+        --router.autorouter.max_passes=100 --router.fanout.enabled=true \
         --router.max_threads=1 --router.optimizer.max_threads=1 \
         --router.job_timeout="${FREEROUTING_JOB_TIMEOUT:-00:20:00}" \
         --router.automatic_neckdown="$freerouting_automatic_neckdown" \

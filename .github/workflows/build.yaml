@@ -32,10 +32,9 @@ jobs:
       - name: Check export and batch behavior
         run: python3 -m unittest discover -s kibot/tests -v
       - name: Generate, route, and validate using KiCad 9
-        # Temporarily keep neckdown and fanout disabled while routing completion is investigated.
-        # Fanout is disabled in build.sh; pin neckdown here as well as its local default.
+        # Neckdown pinned on, as build.sh's default; build.sh turns fanout on.
         env:
-          FREEROUTING_NECKDOWN: 'false'
+          FREEROUTING_NECKDOWN: 'true'
           ERGOGEN_DOCKER_IMAGE: ceoloide/ergogen-freerouting:k9_e4.3.0-568d7ae_f2.6.0
         run: ./build.sh "${{ matrix.board }}"
       - name: Persist ${{ matrix.board }} and its unfiltered DRC reports

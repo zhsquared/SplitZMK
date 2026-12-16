@@ -30,6 +30,11 @@ def main(argv):
   board = pcbnew.LoadBoard(board_file)
   if not pcbnew.ImportSpecctraSES(board, session_file):
     raise RuntimeError('Could not import Specctra SES: ' + session_file)
+  # Both inner layers are ground planes; the router may only pass through them.
+  inner = [t for t in board.GetTracks()
+           if not isinstance(t, pcbnew.PCB_VIA) and t.GetLayer() in (pcbnew.In1_Cu, pcbnew.In2_Cu)]
+  if inner:
+    raise RuntimeError(f'{len(inner)} tracks on the inner ground planes: ' + session_file)
   # KiCad 9's command-line DRC can't refill zones, so the routed board is saved
   # filled; unfilled ground planes would read as missing GND connections.
   pcbnew.ZONE_FILLER(board).Fill(board.Zones())
